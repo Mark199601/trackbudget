@@ -358,7 +358,7 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
 .via-add{display:block;width:100%;background:none;border:0;color:var(--accent);font-size:13px;font-weight:600;padding:12px 0;cursor:pointer;font-family:inherit}
 .via-foot{padding:4px 16px 14px}
 body:has(#via-overlay) #tb-numpad{z-index:12001} /* his Dec 1: the keypad went under the Money path */
-body:has(#tb-numpad.open) #via-overlay{align-items:flex-start;padding-top:12px}
+body:has(#tb-numpad.open:not(.np-side)) #via-overlay{align-items:flex-start;padding-top:12px} /* phone: panel moves up; PC: keypad sits on its right */
 .via-xsp{width:22px;flex-shrink:0} /* lines the From fee box up with the boxes that have an x */
 .via-foot .btn{min-height:48px;height:48px} /* PSS #715 */
 .via-btn{text-align:left;cursor:pointer;color:var(--text);font-size:13px;white-space:normal;line-height:1.35;height:auto}
@@ -5526,7 +5526,7 @@ function npOpen(inputEl, callback) {
     // a window too narrow for that gets the bottom-centre panel instead
     pad.classList.remove('np-side'); pad.style.left = pad.style.top = '';
     if (!NP_IS_MOBILE) { // his pick B
-      const box = inputEl.closest('.sheet,.dlg,[id$="-sheet"]'); const r = box && box.getBoundingClientRect();
+      const box = inputEl.closest('.gz-pick-panel,.sheet,.dlg,[id$="-sheet"]'); /* PLS #191: the Money path panel too (his Dec 1) */ const r = box && box.getBoundingClientRect();
       if (r && r.right + 16 + 340 <= window.innerWidth - 8) {
         const h = pad.offsetHeight || 420; const fr = inputEl.getBoundingClientRect();
         pad.classList.add('np-side'); pad.style.left = (r.right + 16) + 'px';
@@ -5774,6 +5774,8 @@ function npConfirm() {
 // -- PERSONAL LOGIC SET #191 -- PC gets the on-screen calculator too. Clicking an amount field opens it,
 // and the keyboard types into it: digits, . + - * / ( ), Backspace, Delete = AC, Enter = Done, Esc = Done.
 // With the keypad closed, Enter in Add transaction presses the main button (Add expense, Add income ...).
+// Where it sits (his Dec 1): on a computer, beside the open form or popup on the right (Add transaction, edit forms, Money path);
+// on a phone, the usual full-width keypad at the bottom, and the Money path moves up so its boxes stay in view.
 document.addEventListener('mousedown', function(e) {
   if (NP_IS_MOBILE) return;
   const t = e.target;
@@ -6842,7 +6844,7 @@ const UX_DRIVE_SNAPSHOT_LIMIT = 20;     // count — max snapshots shown in Driv
 const UX_RECON_HISTORY_LIMIT = 50;      // count — max reconciliation records kept
 
 // ── APP VERSION ──
-const APP_BUILD = '41'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
+const APP_BUILD = '42'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
 const APP_VERSION = '1.2.19'; // his call Oct 31: a major change gets a new number. Earlier: his call (Sep 2026): the build count stops at v-150; plain version numbers from here (1.2.0, 1.2.1 ...)
 const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after the October ships (v1.2.6, v1.2.7)
 // ── PERSONAL STRUCTURE SET #23 ── English-only UI. All user-facing strings (labels, buttons,
@@ -6850,6 +6852,7 @@ const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after
 // developer code comments, never in anything the user sees in the app.
 const APP_CHANGELOG = [
   { ver: '1.2.19', date: 'December 2026', changes: [
+    '🖥 On a computer, the keypad for the Money path sits on its right, like every other form', // PLS #191
     '🔗 A transfer or loan that goes through other accounts shows as one entry, with all its fees in one pill', // PLS #192
     '🏦 The last stop has its own fee box again, and the form keeps one place for fees when there are stops', // PLS #192
     '⌨️ The keypad now shows above the Money path, so you can see the fee you type', // PLS #192
