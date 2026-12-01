@@ -345,6 +345,23 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
 .acp-b.neg{color:var(--red)} /* PLS #234: money owed */
 .acp-ck{width:14px;flex-shrink:0;color:var(--accent);font-size:13px;text-align:right;visibility:hidden}
 .acp-row.on .acp-ck{visibility:visible}
+/* PLS #192: Via money path list (same panel as the account list) */
+.via-list{overflow-y:auto;padding:0 16px}
+.via-r{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--border)}
+.via-r:last-child{border-bottom:0}
+.via-n{width:24px;height:24px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.via-t{flex:1;min-width:0}
+.via-a{font-size:13px;font-weight:400;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.via-s{font-size:11px;color:var(--text3)}
+.via-fee{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.via-fee .form-input{width:92px;text-align:right;font-size:13px;padding:8px 10px;min-height:0}
+.via-add{display:block;width:100%;background:none;border:0;color:var(--accent);font-size:13px;font-weight:600;padding:12px 0;cursor:pointer;font-family:inherit}
+.via-foot{padding:4px 16px 14px}
+.via-foot .btn{min-height:48px;height:48px} /* PSS #715 */
+.via-btn{text-align:left;cursor:pointer;color:var(--text);font-size:13px;white-space:normal;line-height:1.35;height:auto}
+.via-btn.via-ph,.via-a.via-ph{color:var(--text4)}
+.via-fee-t{font-weight:400;color:var(--text3);white-space:nowrap}
+#tf-via-v > span:last-child{white-space:normal;overflow:visible;line-height:1.35} /* PLS #192: a long path wraps, never cut */
 .acp-empty{padding:18px 16px;font-size:13px;color:var(--text3);text-align:center}
 /* PSS #218: Paid by someone who owes you (PLS #279) -- the hint under the card and the ask when the bill is more than they owe */
 .pb-sec{font-size:12px;font-weight:500;color:var(--text3);padding:12px 16px 4px}
@@ -6280,7 +6297,7 @@ function runCountUpAnimations() {
       const decimals = parseInt(el.dataset.countupDecimals ?? 2);
       const prefix = el.dataset.countupPrefix || '';
       const suffix = el.dataset.countupSuffix || '';
-      const current = target * ease;
+      let current = target * ease; if (Math.abs(current) < 0.5 / Math.pow(10, decimals)) current = 0; // PSS #713: never "-0.00"
       el.textContent = prefix + current.toLocaleString('en', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
@@ -6820,7 +6837,7 @@ const UX_DRIVE_SNAPSHOT_LIMIT = 20;     // count — max snapshots shown in Driv
 const UX_RECON_HISTORY_LIMIT = 50;      // count — max reconciliation records kept
 
 // ── APP VERSION ──
-const APP_BUILD = '37'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
+const APP_BUILD = '38'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
 const APP_VERSION = '1.2.19'; // his call Oct 31: a major change gets a new number. Earlier: his call (Sep 2026): the build count stops at v-150; plain version numbers from here (1.2.0, 1.2.1 ...)
 const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after the October ships (v1.2.6, v1.2.7)
 // ── PERSONAL STRUCTURE SET #23 ── English-only UI. All user-facing strings (labels, buttons,
@@ -6828,6 +6845,10 @@ const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after
 // developer code comments, never in anything the user sees in the app.
 const APP_CHANGELOG = [
   { ver: '1.2.19', date: 'December 2026', changes: [
+    '🔀 Transfers and money you lend out can go through other accounts first: tap Via to add each stop and its fee', // PLS #192
+    '🧾 Each stop is saved as its own transfer, and its fee is charged to the account that sent it', // PLS #192
+    '📝 Edit, archive, restore and delete take the whole path with them, and the details show where the money started', // PLS #192
+    '🔢 Numbers that count up on the Dashboard never show -0.00', // PSS #713
     '🤲 Money you lend out can be collected where you live at your safe rate too; the extra shows as Profit when paid back', // PLS #261
     '💱 Collect in works for any bill currency and any home and location pair; the list shows your tracked currencies only', // PLS #261
     '🔢 Amounts keep the decimals of each currency: 2 for most, 3 for dinars, 8 for crypto, also on the keypad', // PLS #354
@@ -7356,7 +7377,7 @@ function _inMultiPay(id) {
     && (t.batchTxIds || []).filter(x => db.transactions.some(b => b.id === x)).length > 1);
 }
 function _linked2(id) {
-  const d = db.transactions.filter(t => t.parentId === id), ids = d.map(c => c.id);
+  const d = db.transactions.filter(t => t.parentId === id || t.pathOf === id), ids = d.map(c => c.id); // PLS #192
   return [...d, ...db.transactions.filter(t => ids.includes(t.parentId))];
 }
 function confirmBulkArchive() {
@@ -7366,6 +7387,7 @@ function confirmBulkArchive() {
     const idx = db.transactions.findIndex(t => t.id === id);
     if (idx < 0) continue;
     if (_inMultiPay(id)) { skipped++; continue; }
+    if (db.transactions[idx].pathOf && _viaMain(db.transactions[idx])) { skipped++; continue; } // PLS #192
     if (db.transactions[idx].inKindPayId) { if (_pbUndoCore(db.transactions[idx], false)) archived++; else skipped++; continue; } // PLS #358
     const children = _linked2(id); // PLS #358
     const tx = db.transactions.splice(idx, 1)[0];
@@ -7409,6 +7431,7 @@ function confirmBulkDelete() {
   let deleted = 0, cascaded = 0, skipped = 0;
   for (const id of ids) {
     if (db.transactions.some(t => t.id === id) && _inMultiPay(id)) { skipped++; continue; } // PLS #358
+    { const _h = db.transactions.find(t => t.id === id && t.pathOf); if (_h && _viaMain(_h)) { skipped++; continue; } } // PLS #192
     const _ik535 = db.transactions.find(t => t.id === id && t.inKindPayId);
     if (_ik535) { if (_pbUndoCore(_ik535, true)) deleted++; else skipped++; continue; } // PLS #358
     const childrenToDelete = _linked2(id);
@@ -8273,6 +8296,7 @@ var _addState = { type:'expense', step:1, catId:null, subCatId:null };
 var _sharedPersons = [];
 
 function openAddSheet(prefill={}) {
+  _viaStops.tf = []; // PLS #192
   _addState = { type: prefill.type||'expense', step:1, catId:null, subCatId:null, prefill };
   window._catGroupOpen = null;
   openSheet('add','Add transaction','');
@@ -10191,7 +10215,8 @@ function renderTransferForm() {
     <!-- PLS #192: the same C2 card as Expense. From and To are chips + More (nothing preselected, PLS #60);
          the To chips skip whatever From is set to. -->
     <div class="ax-card">
-      ${_axPickRow({ label:'From', sel:'tf-from', kind:'from', opts:acctOpts(), chipsId:'tf-from-chips', onchange:'syncTransferCurrency();updateTransferPreview();updateTfFromDisplay()' })}
+      ${_axPickRow({ label:'From', sel:'tf-from', kind:'from', opts:acctOpts(), chipsId:'tf-from-chips', onchange:'syncTransferCurrency();updateTransferPreview();updateTfFromDisplay();_viaPaint(\'tf\')' })}
+      ${_viaRowHTML('tf', true)}
       ${_axPickRow({ label:'To', sel:'tf-to', kind:'to', opts:acctOpts(), chipsId:'tf-to-chips', onchange:'updateTransferPreview();updateTfToDisplay()' })}
       <div class="ax-row ax-when"><div class="ax-l">When</div>
         <div class="ax-v">${dtField('tf-date','date','Date', today())}<span class="ax-dot">·</span>${dtField('tf-time','time','Time', nowTime())}</div></div>
@@ -10658,10 +10683,142 @@ function submitAddTx() {
 }
 
 
+// -- PERSONAL LOGIC SET #192 (Dec 1, his go "go ako sa lahat ng proposal") -- Via money path. Money often goes
+// Maribank -> BPI -> GCash before it reaches the place it was for. Transfer and Loan out both get the same
+// "Via" row between From and To (or the borrower): tap it for the Money path list (From, each stop with its
+// own fee, then To / the borrower) and "+ Add a stop". Stops use the From account's currency. On save every
+// hop becomes a plain Transfer (same amount), a stop's fee is a normal transfer fee charged to the account that
+// sent that hop, and the transfer / loan itself starts from the last stop. Hops carry pathOf (the transfer id,
+// or the loan id) and go with it on archive, restore and delete; Edit transfer / Edit loan rebuild them.
+// In Transactions the loan stays "Lent out"; hops are plain "Transfer" with the note "For loan to Mike".
+var _viaStops = {};
+const _VIA_FROM = { tf:'tf-from', etf:'etf-from', nl:'nl-account', lf:'lf-account' };
+const _VIA_TO = { tf:'tf-to', etf:'etf-to' };
+const _VIA_PERSON = { nl:'nl-person', lf:'lf-person' };
+const _VIA_AMT = { tf:'tf-amount', etf:'etf-amount', nl:'nl-loaned', lf:'lf-loaned' };
+function _viaAcct(id) { return db.accounts.find(a => a.id === id); }
+function _viaFrom(p) { return document.getElementById(_VIA_FROM[p])?.value || ''; }
+function _viaList(p) { return (_viaStops[p] = _viaStops[p] || []); }
+function _viaFeeTotal(p) { return _viaList(p).reduce((s, x) => s + (parseFloat(x.fee) || 0), 0); }
+function _viaInner(p) {
+  const L = _viaList(p);
+  if (!L.length) return { ph: true, html: 'None' };
+  const fa = _viaAcct(_viaFrom(p)), fee = _viaFeeTotal(p);
+  return { ph: false, html: `<span>${_esc(L.map(x => (_viaAcct(x.acct) || {}).name || '?').join(' → '))}${fee > 0.0001 ? `<span class="via-fee-t"> · Fee ${fmt(fee, (fa || {}).currency || _homeBase())}</span>` : ''}</span>` };
+}
+function _viaRowHTML(p, card) {
+  const v = _viaInner(p);
+  return card
+    ? `<div class="ax-row" onclick="_viaOpen('${p}')"><div class="ax-l">Via</div><div class="ax-v${v.ph ? ' ax-ph' : ''}" id="${p}-via-v">${v.html}</div></div>`
+    : `<div class="form-group"><label class="form-label">Via</label><button type="button" class="form-input via-btn${v.ph ? ' via-ph' : ''}" id="${p}-via-v" onclick="_viaOpen('${p}')">${v.html}</button></div>`;
+}
+function _viaPaint(p) {
+  const el = document.getElementById(p + '-via-v'); if (!el) return;
+  const v = _viaInner(p); el.innerHTML = v.html;
+  el.classList.toggle(el.classList.contains('ax-v') ? 'ax-ph' : 'via-ph', v.ph);
+}
+function _viaClose() { const o = document.getElementById('via-overlay'); if (o) o.remove(); }
+function _viaOpen(p) {
+  const fromId = _viaFrom(p), fa = _viaAcct(fromId);
+  if (!fa) { showToast('Choose the From account first'); return; }
+  try { if (document.getElementById('tb-numpad')?.classList.contains('open')) npConfirm(); } catch (e) {}
+  const L = _viaList(p).filter(x => { const a = _viaAcct(x.acct); return a && a.currency === fa.currency && x.acct !== fromId; });
+  _viaStops[p] = L;
+  const amt = parseFloat(document.getElementById(_VIA_AMT[p])?.value) || 0;
+  const toA = _VIA_TO[p] && _viaAcct(document.getElementById(_VIA_TO[p])?.value);
+  const person = _VIA_PERSON[p] && (document.getElementById(_VIA_PERSON[p])?.value || '').trim();
+  const n = i => `<span class="via-n">${i}</span>`;
+  let rows = `<div class="via-r">${n(1)}<div class="via-t"><div class="via-a">${_esc(fa.name)}</div><div class="via-s">From</div></div></div>`;
+  L.forEach((x, i) => { const a = _viaAcct(x.acct);
+    rows += `<div class="via-r">${n(i + 2)}<div class="via-t"><div class="via-a">${_esc(a.name)}</div></div>
+      <div class="via-fee"><span class="via-s">Fee</span><input class="form-input numpad-input" type="number" step="any" inputmode="none" placeholder="0.00" data-cur="${fa.currency}" value="${x.fee || ''}" oninput="_viaFee('${p}',${i},this.value)"></div>
+      <button type="button" class="xc-x" onclick="_viaDel('${p}',${i})" aria-label="Remove">${_ico('x', 14)}</button></div>`; });
+  const last = toA ? `<div class="via-a">${_esc(toA.name)}</div><div class="via-s">To${amt > 0 ? ' · ' + fmt(amt, fa.currency) : ''}</div>`
+    : person ? `<div class="via-a">${_esc(person)}</div><div class="via-s">Lent to${amt > 0 ? ' · ' + fmt(amt, fa.currency) : ''}</div>`
+    : `<div class="via-a via-ph">${_VIA_TO[p] ? 'To' : 'Lent to'}</div><div class="via-s">Not chosen yet</div>`;
+  rows += `<div class="via-r">${n(L.length + 2)}<div class="via-t">${last}</div></div>`;
+  _viaClose();
+  const ov = document.createElement('div'); ov.id = 'via-overlay'; ov.className = 'gz-pick-overlay';
+  ov.innerHTML = `<div class="gz-pick-panel acp-panel via-panel" role="dialog" aria-label="Money path"><div class="acp-head"><span class="gz-pick-title">Money path</span></div><!-- PSS #716: no X, Done is the bottom button -->
+    <div class="via-list">${rows}</div>
+    <button type="button" class="via-add" onclick="_viaPick('${p}')">+ Add a stop</button>
+    <div class="via-foot"><button type="button" class="btn btn-primary btn-full" onclick="_viaDone('${p}')">Done</button></div></div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) _viaDone(p); });
+  document.body.appendChild(ov);
+}
+function _viaFee(p, i, v) { const L = _viaList(p); if (L[i]) L[i].fee = v; }
+function _viaDel(p, i) { _viaList(p).splice(i, 1); _viaOpen(p); _viaPaint(p); }
+function _viaDone(p) { try { if (document.getElementById('tb-numpad')?.classList.contains('open')) npConfirm(); } catch (e) {} _viaClose(); _viaPaint(p); }
+function _viaPick(p) {
+  try { if (document.getElementById('tb-numpad')?.classList.contains('open')) npConfirm(); } catch (e) {}
+  const fromId = _viaFrom(p), fa = _viaAcct(fromId), toId = _VIA_TO[p] ? document.getElementById(_VIA_TO[p])?.value : '';
+  const used = new Set([fromId, toId, ..._viaList(p).map(x => x.acct)]);
+  const opts = db.accounts.filter(a => !a.archived && a.currency === fa.currency && !used.has(a.id));
+  if (!opts.length) { showToast(`No other ${fa.currency} account to add`); return; }
+  const rows = opts.map(a => { const bv = getAcctBalance(a.id);
+    return `<button type="button" class="acp-row" data-id="${escapeAttr(a.id)}"><span class="acp-t"><span class="acp-n">${_esc(a.name)}</span><span class="acp-s">${_esc([a.type, a.currency].filter(Boolean).join(' · '))}</span></span><span class="acp-b">${fmt(bv, a.currency, bv < -0.004)}</span></button>`; }).join('');
+  _viaClose();
+  const ov = document.createElement('div'); ov.id = 'via-overlay'; ov.className = 'gz-pick-overlay';
+  ov.innerHTML = `<div class="gz-pick-panel acp-panel" role="dialog" aria-label="Add a stop"><div class="acp-head"><span class="gz-pick-title">Add a stop</span><button type="button" class="sheet-close" aria-label="Close" onclick="_viaOpen('${p}')">${_ico('x', 14)}</button></div><div class="acp-list" style="overflow-y:auto">${rows}</div></div>`;
+  ov.addEventListener('click', e => { const r = e.target.closest('.acp-row'); if (r) { _viaList(p).push({ acct: r.dataset.id, fee: '' }); _viaOpen(p); _viaPaint(p); } else if (e.target === ov) _viaOpen(p); });
+  document.body.appendChild(ov);
+}
+function _viaInit(p, stops) { _viaStops[p] = (stops || []).map(x => ({ acct: x.acct, fee: x.fee ? String(x.fee) : '' })); requestAnimationFrame(() => _viaPaint(p)); }
+// Checked before anything is saved. Returns the clean stop list, or null (toast shown).
+function _viaCheck(p, fromId, endId) {
+  const fa = _viaAcct(fromId), L = _viaList(p), seen = new Set([fromId]);
+  for (const x of L) {
+    const a = _viaAcct(x.acct);
+    if (!a || !fa || a.currency !== fa.currency) { showToast(`Via stops must be ${fa ? fa.currency : 'the From'} accounts`); return null; }
+    if (seen.has(x.acct) || x.acct === endId) { showToast('Each account can be in the money path only once'); return null; }
+    seen.add(x.acct);
+    const f = parseFloat(x.fee) || 0; if (f < 0) { showToast('Enter a valid fee'); return null; }
+  }
+  return L.map(x => ({ acct: x.acct, fee: roundMoney(parseFloat(x.fee) || 0, fa ? fa.currency : undefined) || 0 }));
+}
+// Makes, updates or removes the hops so they match the stops (an unchanged Save changes nothing, PLS #354).
+// Returns the last account, where the transfer / loan itself starts.
+function _viaBuild(o) {
+  const old = db.transactions.filter(t => t.pathOf === o.pathOf).sort((a, b) => (a.pathSeq || 0) - (b.pathSeq || 0));
+  const now = new Date().toISOString(), keep = new Set(), fx = () => JSON.parse(JSON.stringify(o.fx || {}));
+  const set = (t, w) => { for (const k in w) if (t[k] !== w[k]) t[k] = w[k]; };
+  let prev = o.fromId;
+  o.stops.forEach((s, i) => {
+    const pa = _viaAcct(prev), want = { type: 'transfer', amount: roundMoney(o.amount, o.currency), currency: o.currency, fromAccountId: prev, toAccountId: s.acct,
+      date: o.date, time: o.time, notes: o.note, pathOf: o.pathOf, pathSeq: i + 1 };
+    let h = old[i];
+    if (h) { if (h.date !== o.date || h.time !== o.time) h.fxSnapshot = fx(); set(h, want); }
+    else { h = { id: 'tx-' + genId(), ...want, toAmount: null, fxSnapshot: fx(), createdAt: now }; db.transactions.push(h); }
+    keep.add(h.id);
+    const f = db.transactions.find(t => t.isAutoFee && t.parentId === h.id);
+    if (s.fee > 0) {
+      const wf = { type: 'expense', amount: s.fee, currency: (pa || {}).currency || o.currency, accountId: prev, date: o.date, time: o.time };
+      if (f) { if (f.date !== o.date || f.time !== o.time) f.fxSnapshot = fx(); set(f, wf); }
+      else db.transactions.push({ id: 'tx-' + genId(), ...wf, categoryId: 'sc-bankcharges', notes: 'Transfer fee', fxSnapshot: fx(), parentId: h.id, isAutoFee: true, createdAt: now });
+    } else if (f) db.transactions = db.transactions.filter(t => t !== f);
+    const a = _viaAcct(s.acct); if (a) a.lastTxDate = o.date;
+    prev = s.acct;
+  });
+  const gone = new Set(old.filter(h => !keep.has(h.id)).map(h => h.id));
+  if (gone.size) db.transactions = db.transactions.filter(t => !(gone.has(t.id) || (t.isAutoFee && gone.has(t.parentId))));
+  return prev;
+}
+function _viaStopsOf(pathOf, arch) { // the saved path, read back from its hops (Edit). arch: an archived transfer's own hops
+  const hops = (arch ? (db.archivedTransactions || []) : db.transactions).filter(t => t.pathOf === pathOf && (arch || !t.archived)).sort((a, b) => (a.pathSeq || 0) - (b.pathSeq || 0));
+  return hops.map(h => { const f = (arch ? (db.archivedTransactions || []) : db.transactions).find(t => t.isAutoFee && t.parentId === h.id && (arch || !t.archived)); return { acct: h.toAccountId, fee: f ? f.amount : 0 }; });
+}
+function _viaFirst(pathOf) { const h = db.transactions.filter(t => t.pathOf === pathOf && !t.archived).sort((a, b) => (a.pathSeq || 0) - (b.pathSeq || 0))[0]; return h ? h.fromAccountId : null; }
+function _viaMain(tx) { // a hop -> what it belongs to
+  const T = db.transactions.find(t => t.id === tx.pathOf && !t.archived);
+  if (T) return { kind: 'transfer', tx: T };
+  for (const d of ['lent', 'borrowed']) { const L = (db.loans[d] || []).find(l => l.id === tx.pathOf); if (L) return { kind: 'loan', loan: L, dir: d }; }
+  return null;
+}
+
 function submitTransfer() {
   if (window._tfSaving) return; // PLS #102: double-tap guard — a second tap within 800ms is ignored
   window._tfSaving = true; setTimeout(()=>{ window._tfSaving = false; }, 800);
-  const fromId = document.getElementById('tf-from')?.value;
+  let fromId = document.getElementById('tf-from')?.value; // PLS #192: becomes the last Via stop
   const toId = document.getElementById('tf-to')?.value;
   const amount = parseFloat(document.getElementById('tf-amount')?.value);
   const currency = document.getElementById('tf-currency')?.value;
@@ -10733,15 +10890,18 @@ function submitTransfer() {
   // your own account, so the real figure is always knowable. Either box satisfies this: the amount
   // received, or the rate (which derives it). Same-currency transfers are untouched.
   if (isCross && !(customRate > 0 || userToAmount > 0)) { showToast('Enter the amount received or the rate'); return; } // PLS #154
+  const _vStops = _viaCheck('tf', fromId, toId); if (!_vStops) return; // PLS #192
 
   const fxSnapshot = buildFxSnapshot(date, time);
   const parentId = genId();
+  const _vFrom = fromId;
+  if (_vStops.length) fromId = _viaBuild({ stops: _vStops, fromId, amount, currency, date, time: time || nowTime(), note: notes || `For transfer to ${toAcct2?.name || ''}`, pathOf: parentId, fx: fxSnapshot }); // PLS #192
   // toAmountIsActual: true → signals getAcctBalance to skip this tx's isAutoForex child
   // (diff already baked into toAmount). Only set when user provided actual received amount.
   const toAmountIsActual = isCross && !useSnapshot && (customRate > 0 || userToAmount > 0);
   db.transactions.push({
     id: parentId, type:'transfer', amount: roundMoney(amount, currency), currency,
-    fromAccountId:fromId, toAccountId:toId,
+    fromAccountId:fromId, toAccountId:toId, ...(_vStops.length ? { pathFrom: _vFrom } : {}), // PLS #192
     toAmount: toAmount != null ? roundMoney(toAmount, toAcct2?.currency) : toAmount, date, time:time||nowTime(), notes, fxSnapshot,
     ...(toAmountIsActual ? {toAmountIsActual: true} : {}),
     createdAt:new Date().toISOString()
@@ -10876,6 +11036,7 @@ function submitTransfer() {
     }
   }
 
+  _viaStops.tf = []; // PLS #192
   saveDBWithSync();
   closeSheet('add');
   if (currentPage==='dashboard') renderDashboard();
@@ -11831,7 +11992,9 @@ function openTxDetail(txId, _one) {
   if (tx.type==='transfer') {
     const from = getAccountDisplay(tx.fromAccountId);
     const to = _txToDisplay(tx);
-    rows += `<div class="detail-row"><div class="detail-label">From</div><div class="detail-value">${_esc(from.name)}</div></div>`;
+    const _vs = tx.pathFrom ? _viaStopsOf(tx.id, !db.transactions.includes(tx)) : []; // PLS #192: where the money started, and its stops
+    rows += `<div class="detail-row"><div class="detail-label">From</div><div class="detail-value">${_esc(_vs.length ? getAccountDisplay(tx.pathFrom).name : from.name)}</div></div>`;
+    if (_vs.length) rows += `<div class="detail-row"><div class="detail-label">Via</div><div class="detail-value">${_esc(_vs.map(x => getAccountDisplay(x.acct).name).join(' → '))}</div></div>`;
     rows += `<div class="detail-row"><div class="detail-label">To</div><div class="detail-value">${_esc(to.name)} ${tx.toAmount?`(${fmt(tx.toAmount,to.currency)})`:''}</div></div>`;
   } else if (tx.paidByPerson && !tx.accountId) { // PLS #279
     rows += `<div class="detail-row"><div class="detail-label">Paid by</div><div class="detail-value">${_esc(tx.paidByPerson)}${tx.inKindKind === 'reimb' ? ' (shared bills)' : ''}</div></div>`;
@@ -12013,7 +12176,7 @@ function openTxDetail(txId, _one) {
   let detailHeader = '';
   let fsHeadHTML = ''; // PSS #120: fintech header (the classic detailHeader is kept only for reference/diff)
   if (tx.type === 'transfer') {
-    const fromAcctD = getAccountDisplay(tx.fromAccountId);
+    const fromAcctD = getAccountDisplay(tx.pathFrom && _viaStopsOf(tx.id, !db.transactions.includes(tx)).length ? tx.pathFrom : tx.fromAccountId); // PLS #192: where the money started
     const toAcctD = _txToDisplay(tx);
     const fromCurr = tx.currency;
     const toCurr = toAcctD.currency || fromCurr;
@@ -12063,8 +12226,8 @@ function openTxDetail(txId, _one) {
   let childrenSection = '';
   // 📖 Two-level: include grandchildren (gain/loss children of batch settlement parents)
   // ── PERSONAL STRUCTURE SET #8 ── tx detail children: 2-level lookup so gain/loss grandchildren are shown alongside payment children
-  const directActiveChildren = db.transactions.filter(t => t.parentId === txId && !t.archived);
-  const directArchivedChildren = db.archivedTransactions.filter(t => t.parentId === txId);
+  const directActiveChildren = db.transactions.filter(t => (t.parentId === txId || t.pathOf === txId) && !t.archived); // PLS #192
+  const directArchivedChildren = db.archivedTransactions.filter(t => t.parentId === txId || t.pathOf === txId);
   const directChildren = [...directActiveChildren, ...directArchivedChildren];
   const directChildIds = directChildren.map(c => c.id);
   const grandActiveChildren = directChildIds.length > 0 ? db.transactions.filter(t => directChildIds.includes(t.parentId) && !t.archived) : [];
@@ -12085,6 +12248,7 @@ function openTxDetail(txId, _one) {
       else if (c.isBatchReimbSettlement) childLabel = `Batch reimb from ${_esc(c.batchPerson || c.reimbPerson || 'someone')}`;
       else if (c.isBatchSettlement) childLabel = `Batch settlement (${_esc(c.batchPerson||'someone')})`;
       else if (c.isAutoReimb) childLabel = `Reimb. from ${_esc(c.reimbPerson||'someone')}`;
+      else if (c.pathOf) childLabel = _esc(`${getAccountDisplay(c.fromAccountId).name} → ${getAccountDisplay(c.toAccountId).name}`); // PLS #192: a money path hop
       else childLabel = _esc(_noteShow(c.notes) || 'Child');
       const isReimb = c.isAutoReimb && !c.isBatchReimbSettlement;
       const row = _fsRow({ ico:cCat.icon, title:childLabel, sub:`${fmtDFull(c.date)}${c.archived ? ' · archived' : ''}`, amt:`<span class="tx-amount ${cAmtD.cls}">${cAmtD.str}</span>`,
@@ -12131,6 +12295,7 @@ function openTxDetail(txId, _one) {
 function openEditTx(txId) {
   const tx = db.transactions.find(t=>t.id===txId);
   if (!tx) return;
+  if (tx.pathOf) { const m = _viaMain(tx); if (m) return m.kind === 'transfer' ? openEditTx(m.tx.id) : editLoanFull(m.loan.id, m.dir); } // PLS #192: a hop is edited from its transfer or loan
   // Block editing auto-generated child transactions
   if (tx.isAutoForex) {
     showToast('This is an auto-generated forex entry. Edit the parent transfer.');
@@ -12938,9 +13103,10 @@ function openEditTransfer(txId) {
   const fromAcctRender = accts.find(a=>a.id===tx.fromAccountId);
   const isCrossCurrencyRender = fromAcctRender && toAcct && (fromAcctRender.currency !== toAcct.currency || (tx.currency && tx.currency !== fromAcctRender.currency));
   window._efNext = true; // PSS #134
-  window._f6Meta = { badge:'Transfer' }; // PSS #187
+  _viaStops.etf = _viaStopsOf(tx.id); window._f6Meta = { badge:'Transfer' }; // PSS #187
   openSheet('gen','Edit transfer',`
-    <div class="form-group"><label class="form-label" for="etf-from">From account</label>${tx.fromAccountId ? `<select class="form-input" id="etf-from" onchange="syncEditTransferCurrency()">${acctOpts(tx.fromAccountId)}</select>` : _etfNoAcct('etf-from', tx)}</div>
+    <div class="form-group"><label class="form-label" for="etf-from">From account</label>${tx.fromAccountId ? `<select class="form-input" id="etf-from" onchange="syncEditTransferCurrency();_viaPaint('etf')">${acctOpts(_viaFirst(tx.id) || tx.fromAccountId)}</select>` : _etfNoAcct('etf-from', tx)}</div>
+    ${tx.fromAccountId && !tx.isInvestmentFund ? _viaRowHTML('etf') : ''}
     <div class="form-group"><label class="form-label" for="etf-to">To account</label>${tx.toAccountId ? `<select class="form-input" id="etf-to" onchange="updateEditTransferPreview()">${acctOpts(tx.toAccountId)}</select>` : _etfNoAcct('etf-to', tx)}</div>
     <div class="form-row fr2">
       <div class="form-group"><label class="form-label" for="etf-amount">Amount</label><input class="form-input numpad-input" type="number" id="etf-amount"  value="${tx.amount}" oninput="updateEditTransferPreview()" inputmode="none"></div>
@@ -12999,6 +13165,7 @@ function saveEditTransfer(txId) {
   const etfAmt = parseFloat(etfAmtRaw);
   if (etfAmtRaw !== '' && !(roundMoney(etfAmt, tx.currency) > 0)) { showToast('Enter a valid amount'); return; } // PLS #325
   if (etfFrom === etfTo) { showToast('Select different accounts'); return; }
+  const _vStops = document.getElementById('etf-via-v') ? _viaCheck('etf', etfFrom, etfTo) : []; if (!_vStops) return; // PLS #192
   // PLS #154: same rule on edit, checked BEFORE anything is written to tx. Currency and accounts
   // are read from the form, since either may have just been changed to make it cross-currency.
   { const _eTo = db.accounts.find(a => a.id === etfTo);
@@ -13019,6 +13186,11 @@ function saveEditTransfer(txId) {
   // PLS #157: snapshot follows date AND time. A rate logged mid-day (PLS #82, e.g. the Sep 11
   // 09:31 remittance) must not reach a tx made earlier that day, and moving only the time must re-anchor too.
   if (tx.date && (tx.date !== oldDate || tx.time !== oldTime)) tx.fxSnapshot = buildFxSnapshot(tx.date, tx.time);
+  if (document.getElementById('etf-via-v') && etfFrom) { // PLS #192: the hops follow the edit
+    tx.fromAccountId = _viaBuild({ stops: _vStops, fromId: etfFrom, amount: tx.amount, currency: tx.currency, date: tx.date, time: tx.time || nowTime(),
+      note: tx.notes || `For transfer to ${(_viaAcct(etfTo) || {}).name || ''}`, pathOf: txId, fx: tx.fxSnapshot });
+    if (_vStops.length) tx.pathFrom = etfFrom; else delete tx.pathFrom;
+  }
 
   const toAcct2 = db.accounts.find(a=>a.id===tx.toAccountId);
   const isCross = toAcct2 && tx.currency !== toAcct2.currency;
@@ -13169,6 +13341,7 @@ function archiveTx(txId, skipConfirm) {
   if (!tx) return;
   if (tx.inKindPayId) return _pbArchive(txId, skipConfirm); // PLS #279: its loan payment goes with it
   if (tx.inKindExpId && _pbToExp(tx)) return; // PLS #279: managed from its expense
+  if (tx.pathOf) { const m = _viaMain(tx); if (m) { showToast(m.kind === 'loan' ? 'Part of a money path. Archive the loan in Loans.' : 'Part of a money path. Archive the transfer it belongs to.'); return; } } // PLS #192
 
   // Block archiving auto-generated transactions directly
   if (tx.isAutoForex) {
@@ -13215,7 +13388,7 @@ function archiveTx(txId, skipConfirm) {
   // 📖 Two-level cascade: direct children (parentId === txId) PLUS grandchildren (parentId IN child IDs).
   // Why: Batch reimb settlement creates a parent tx with shared tx as parentId, then gain child
   // with batch parent as parentId. Single-level cascade would orphan the gain child.
-  const directChildren = db.transactions.filter(t => t.parentId === txId);
+  const directChildren = db.transactions.filter(t => t.parentId === txId || t.pathOf === txId); // PLS #192: Via hops go with it
   const childIds = directChildren.map(c => c.id);
   const grandChildren = childIds.length > 0
     ? db.transactions.filter(t => childIds.includes(t.parentId))
@@ -13226,8 +13399,8 @@ function archiveTx(txId, skipConfirm) {
     const summary = children.map(c => {
       const typeLabel = c.isAutoForex ? 'FX ' + (c.type === 'income' ? 'Gain' : 'Loss')
                       : c.isAutoReimb ? `Reimbursement from ${c.reimbPerson || 'someone'}`
-                      : c.isAutoFee ? 'Remittance Fee'
-                      : c.type;
+                      : c.isAutoFee ? 'Fee'
+                      : c.type === 'transfer' ? 'Transfer' : c.type;
       return `• ${typeLabel}: ${fmt(c.amount, c.currency)}`;
     }).join('<br>');
     openDlg('Delete with linked transactions?',
@@ -17563,7 +17736,8 @@ function openLoanDetail(loanId, direction) {
       title:_esc(loan.personName), sub:`${isLent ? 'Lent' : 'Borrowed'} · ${fmtDFull(loan.date)}`, hero:heroAmt, heroCol, heroLbl, pill:_status })}
     ${_fsActs(acts)}
     ${_fsCard(
-      (sourceAcct ? _fsInfo(isLent ? 'From account' : 'To account', _esc(sourceAcct.name)) : '')
+      (sourceAcct ? _fsInfo(isLent ? 'From account' : 'To account', _esc((_viaAcct(_viaFirst(loan.id)) || sourceAcct).name)) : '')
+      + (isLent && _viaStopsOf(loan.id).length ? _fsInfo('Via', _esc(_viaStopsOf(loan.id).map(x => (_viaAcct(x.acct) || {}).name || '?').join(' → '))) : '') // PLS #192: where the money started, and its stops
       + (loan.dueDate ? _fsInfo('Due date', `${fmtDFull(loan.dueDate)}${!_closed && _dUntil !== null ? ` <span style="color:${_dUntil < 0 ? 'var(--red)' : 'var(--text3)'};font-weight:500">· ${_dUntil < 0 ? Math.abs(_dUntil) + 'd overdue' : _dUntil + 'd left'}</span>` : ''}`) : '')
       + (loan.notes ? _fsInfo('Notes', _esc(loan.notes)) : ''),
       loanFxRow(loan, direction))}
@@ -17591,7 +17765,8 @@ function _recordLoanPayment(loanId, direction) {
 function editLoanFull(loanId, direction) {
   const loan = (direction==='lent'?db.loans.lent:db.loans.borrowed).find(l=>l.id===loanId);
   if (!loan) return;
-  const acctOpts = db.accounts.filter(a=>!a.archived || a.id===loan.accountId).map(a=>`<option value="${a.id}" data-curr="${a.currency}" ${a.id===loan.accountId?'selected':''}>${acctLabel(a)}</option>`).join(''); // PLS #271
+  const _vF = direction === 'lent' ? (_viaFirst(loanId) || loan.accountId) : loan.accountId; // PLS #192: the form shows where the money started
+  const acctOpts = db.accounts.filter(a=>!a.archived || a.id===_vF).map(a=>`<option value="${a.id}" data-curr="${a.currency}" ${a.id===_vF?'selected':''}>${acctLabel(a)}</option>`).join(''); // PLS #271
   const currOpts = db.trackedCurrencies.map(c=>`<option value="${c}" ${c===loan.currency?'selected':''}>${c}</option>`).join('');
   const acct = db.accounts.find(a=>a.id===loan.accountId);
   const acctCurr = acct?.currency || _homeBase();
@@ -17602,14 +17777,16 @@ function editLoanFull(loanId, direction) {
   const loanDate = loan.date || today();
   const loanTime = loan.time || nowTime();
   window._efNext = true; // PSS #134
+  _viaStops.lf = direction === 'lent' ? _viaStopsOf(loanId).map(x => ({ acct: x.acct, fee: x.fee ? String(x.fee) : '' })) : []; // PLS #192
   window._f6Meta = direction === 'lent' ? { badge:'Lent out' } : { badge:'Borrowed' }; // PSS #187: same words as the Loans page (#86)
   openDlg('Edit loan',
     `<div class="form-group"><label class="form-label" for="lf-person">Person *</label><input class="form-input" id="lf-person" value="${escapeAttr(loan.personName||'')}"></div>
+    <div class="form-group"><label class="form-label" for="lf-account">${direction==='lent'?'From account':'To account'}</label><select class="form-input" id="lf-account" onchange="syncLfLoanedCurr();_viaPaint('lf')">${acctOpts}</select></div>
+    ${direction==='lent' ? _viaRowHTML('lf') : ''}<!-- PLS #192 -->
     <div class="form-row fr2">
       <div class="form-group"><label class="form-label" for="lf-loaned">Principal</label><!-- PSS #320 (his Dec 1): engineering economy term --><input class="form-input numpad-input" type="number" id="lf-loaned" value="${loanedDefault}" step="any" inputmode="none"></div>
       <div class="form-group"><label class="form-label" for="lf-loaned-curr">Account currency</label><input class="form-input" id="lf-loaned-curr" value="${acctCurr}" readonly style="background:var(--bg2);color:var(--text3);text-align:center;font-family:var(--mono)"></div>
     </div>
-    <div class="form-group"><label class="form-label" for="lf-account">${direction==='lent'?'From account':'To account'}</label><select class="form-input" id="lf-account" onchange="syncLfLoanedCurr()">${acctOpts}</select></div>
     <div class="form-row fr2">
       <div class="form-group"><label class="form-label" for="lf-amount">${direction==='lent'?'Expected receivable':'Expected payable' /* PSS #320 */}</label><input class="form-input numpad-input" type="number" id="lf-amount" value="${expectDefault}" placeholder="0.00" step="any" inputmode="none"><div style="font-size:11px;color:var(--text3);margin-top:3px">${direction==='lent'?'What they\'ll pay back. Leave blank if it\'s the same amount':'What you\'ll pay back. Leave blank if it\'s the same amount'}</div></div><!-- PSS #134 (Dec 1): hint sits in the row like Add loan -->
       <div class="form-group"><label class="form-label" for="lf-currency">Repayment currency</label><!-- PSS #320: two rows said Currency --><select class="form-input" id="lf-currency">${currOpts}</select></div>
@@ -17644,6 +17821,7 @@ function saveLoanFull(loanId, direction) {
   const newTime = document.getElementById('lf-time')?.value || loan.time;
   if (!newPerson) { showToast('Enter person name'); return; }
   if (!(loaned > 0)) { showToast('Enter the principal'); return; }
+  const _vStops = direction === 'lent' ? _viaCheck('lf', newAcct, null) : []; if (!_vStops) return; // PLS #192
 
   const acct = db.accounts.find(a=>a.id===newAcct);
   const acctCurr = acct?.currency || _homeBase();
@@ -17664,7 +17842,9 @@ function saveLoanFull(loanId, direction) {
   }
 
   loan.personName = newPerson;
-  loan.accountId = newAcct;
+  loan.accountId = (_vStops.length || db.transactions.some(t => t.pathOf === loanId))
+    ? _viaBuild({ stops: _vStops, fromId: newAcct, amount: loan.settled ? (loan.loanedAmount ?? loaned) : loaned, currency: acctCurr, date: newDate, time: newTime, note: `For loan to ${newPerson}`, pathOf: loanId, fx: buildFxSnapshot(newDate, newTime) })
+    : newAcct; // PLS #192
   loan.date = newDate;
   loan.time = newTime;
   loan.dueDate = parseInputDate(document.getElementById('lf-due')?.value) || null;
@@ -17710,7 +17890,7 @@ function saveLoanFull(loanId, direction) {
         parentTx.toAmountIsActual = true;
         parentTx.notes = `${isLent?'Lent to':'Borrowed from'} ${loan.personName} — ${expectAmt} ${expectCur} @ ${loan.agreedRate} ${acctCurr}/${expectCur}`; // PLS #354: the rate kept in full
       } else {
-        delete parentTx.toAmountIsActual;
+        if (parentTx.toAmountIsActual) delete parentTx.toAmountIsActual; // PLS #354: an unchanged Save leaves a saved false as it is
         parentTx.notes = hasExp ? _loanSameNote(isLent, loan.personName, loan.amount, loan.currency) : `${isLent?'Lent to':'Borrowed from'} ${loan.personName}`; // PLS #312
       }
     } else {
@@ -17930,13 +18110,15 @@ function archiveLoan(loanId, direction) {
   const payIds529 = db.transactions.filter(t => t.isLoanPayment && t.parentId === loanId).map(t => t.id); // PLS #275: entries hang off single payments too
   const allParentIds = [...parentLoanTxIds, ...batchSettleTxIds, ...payIds529, loanId];
   const archiveStamp = new Date().toISOString();
+  const _hops192 = new Set(db.transactions.filter(t => t.pathOf === loanId).map(t => t.id));
   db.transactions = db.transactions.filter(t => {
     const isParent = t.isLoanTx && t.loanId === loanId;
     const isPayment = t.isLoanPayment && t.parentId === loanId;
     const isBatchSettleParent = t.isBatchSettlement && (t.batchLoanIds||[]).includes(loanId);
     const isForexChild = t.isAutoForex && parentLoanTxIds.includes(t.parentId);
     const isSettlementGainLoss = (t.isLoanSettlementGain || t.isLoanSettlementLoss) && allParentIds.includes(t.parentId);
-    if (isParent || isPayment || isBatchSettleParent || isForexChild || isSettlementGainLoss) {
+    const isHop = t.pathOf === loanId || (t.isAutoFee && _hops192.has(t.parentId)); // PLS #192: Via hops and their fees
+    if (isParent || isPayment || isBatchSettleParent || isForexChild || isSettlementGainLoss || isHop) {
       db.archivedTransactions.push({ ...t, archived: true, archivedAt: archiveStamp, cascadedFrom: 'loan:'+loanId });
       return false; // remove from active
     }
@@ -18243,6 +18425,9 @@ function confirmDeleteLoan(loanId) {
   // Remove loan settlement gain/loss children (parentId points to batch settlement tx OR loan id directly for write-offs)
   db.transactions = db.transactions.filter(t=>!((t.isLoanSettlementGain || t.isLoanSettlementLoss) && allParentIds.includes(t.parentId)));
   db.archivedTransactions = db.archivedTransactions.filter(t=>!((t.isLoanSettlementGain || t.isLoanSettlementLoss) && allParentIds.includes(t.parentId)));
+  const _hops192 = new Set([...db.transactions, ...db.archivedTransactions].filter(t => t.pathOf === loanId).map(t => t.id)); // PLS #192: Via hops and their fees
+  const _isHop = t => t.pathOf === loanId || (t.isAutoFee && _hops192.has(t.parentId));
+  db.transactions = db.transactions.filter(t => !_isHop(t)); db.archivedTransactions = db.archivedTransactions.filter(t => !_isHop(t));
   saveDBWithSync(); closeDlg(); renderLoans(); showToast('Loan and payments deleted', 2200, 'trash');
   // Refresh open archive sheet if still mounted
   if (document.getElementById('gen-sheet')?.classList.contains('open')) {
@@ -18265,8 +18450,14 @@ function openAddLoan(direction='lent') {
   const loanedHelp = isLent ? 'What leaves your account' : 'What lands in your account';
   const expectHelp = isLent ? 'What they\'ll pay back. Leave blank if it\'s the same amount' : 'What you\'ll pay back. Leave blank if it\'s the same amount'; // PLS #199: no dash. PLS #312: any currency
   window._efNext = true; // PSS #134
+  _viaStops.nl = []; // PLS #192
   openSheet('gen', isLent?'Add loan out':'Add debt', `
     <div class="form-group"><label class="form-label" for="nl-person">${personLabel} *</label><input class="form-input" id="nl-person" placeholder="Person's name"></div>
+    <div class="form-group">
+      <label class="form-label" for="nl-account">${acctLabelText} *</label>
+      <select class="form-input" id="nl-account" onchange="updateAddLoanFx();_viaPaint('nl')">${acctOpts}</select>
+    </div>
+    ${isLent ? _viaRowHTML('nl') : ''}<!-- PLS #192 -->
     <div class="form-row fr2">
       <div class="form-group">
         <label class="form-label" for="nl-loaned">${loanedLabel} *</label>
@@ -18274,10 +18465,6 @@ function openAddLoan(direction='lent') {
         <div style="font-size:11px;color:var(--text3);margin-top:3px">${loanedHelp}</div>
       </div>
       <div class="form-group"><label class="form-label" for="nl-loaned-curr">Account currency</label><input class="form-input" id="nl-loaned-curr" value="—" readonly style="background:var(--bg2);color:var(--text3);text-align:center;font-family:var(--mono)"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="nl-account">${acctLabelText} *</label>
-      <select class="form-input" id="nl-account" onchange="updateAddLoanFx()">${acctOpts}</select>
     </div>
     <div class="form-row fr2">
       <div class="form-group">
@@ -18472,7 +18659,7 @@ function _loanSameNote(isLent, person, amt, cur) { return `${isLent ? 'Lent to' 
 function saveAddLoan(direction) {
   const person = document.getElementById('nl-person')?.value?.trim();
   const loaned = parseFloat(document.getElementById('nl-loaned')?.value);
-  const accountId = document.getElementById('nl-account')?.value;
+  let accountId = document.getElementById('nl-account')?.value; // PLS #192: becomes the last Via stop
   const acct = db.accounts.find(a=>a.id===accountId);
   const acctCurr = acct?.currency || _homeBase();
   if (!person || !(roundMoney(loaned, acctCurr) > 0)) { showToast('Enter person and principal'); return; } // PLS #327: 0.004 made a loan of 0; #333: in the account's own decimals
@@ -18486,6 +18673,8 @@ function saveAddLoan(direction) {
   const notes = document.getElementById('nl-notes')?.value?.trim() || '';
   const loanId = genId();
   const isLent = direction === 'lent';
+  const _vStops = isLent ? _viaCheck('nl', accountId, null) : []; if (!_vStops) return; // PLS #192
+  if (_vStops.length) accountId = _viaBuild({ stops: _vStops, fromId: accountId, amount: loaned, currency: acctCurr, date, time, note: `For loan to ${person}`, pathOf: loanId, fx: buildFxSnapshot(date, time) });
 
   // PERSONAL LOGIC SET #64 + #95: loan stored in the Expected-Receivable (commitment) currency.
   // The account always moves exactly the Loaned Amount (agreed value). agreedRate derived = loaned / expected
