@@ -54,7 +54,7 @@ function _tc(c) { return typeof c === 'string' ? c.replace(/var\(--(green|red|am
 //       (was old #374, old #429, old #575, old #577, old #686, old #709, old #710, old #715; button part of #299)
 //       Row-remove x (items, extra charge, Shared people, Unlink payment): one grey 14px x icon, 40px tap area.
 //       (his Dec 2) Small links get a 44px tall tap area without changing the look: See all, Open, +N more, Overview card
-//       footers (.section-action/.bgr-more/.ov-door-ft, inset -15px), Related links (.tap-y -11px), small icons (.tap-x),
+//       footers (.section-action/.bgr-more/.ov-door-ft, inset -15px), Related links (.tap-y -13px), small icons (.tap-x),
 //       linked pills in rows 24px. Customize up/down arrows are 32x24 with no shared tap area. The menu button is named
 //       Open menu for screen readers.
 //     PSS #318 Colour meaning: red = permanent delete only, same red everywhere; amber soft pill = can be undone
@@ -128,6 +128,14 @@ function _tc(c) { return typeof c === 'string' ? c.replace(/var\(--(green|red|am
 //       puts it back, Edit moves it; if the current rate was that rate it goes back to the latest rate left (was: a deleted
 //       remittance kept re-valuing every kina balance).
 //     PLS #186 (his Dec 5): Insights "Left to spend" adds this month's rollover, same as Dashboard and Planning.
+//     PLS #184 (his Dec 7): Insights "Can go to savings / Short at this pace" holds month-end spending against month-end
+//       income: pays still due this month (from the pay rhythm in the entries) count, a pay already logged near that date
+//       is not counted twice, and the tile says which pays it counted. An empty jar shows no fill. Pay rhythm (his Dec 7:
+//       fortnightly vs every 15 days): same weekday each time = every N days (weekly, fortnightly, 4-weekly); same days of
+//       the month = those days (15th and 30th, 10th and 25th, monthly), clamped to short months; one rule for Next pay,
+//       Can go to savings, money until the next pay and the trip set-aside (_insPayPlan / _insPayDue). Late pay (his Dec 7):
+//       a pay up to half a cycle late still counts for its payday and the next paydays stay on schedule; a payday with no
+//       pay yet stays expected for half a cycle, shown as late ("Pay due Dec 16 is not in yet"), then counts as missed.
 //     PLS #354 Money precision: amounts in the currency's own places (2, crypto 8) and shown with centavos; rates full
 //       precision, never rounded.
 //       (Dec 1) The keypad keeps each box in its own account's places: Transfer received/fee, Remittance, Bank reconciliation. (was old #110, old #122, old #377, old #383, old #541, old #543, old #601)
@@ -173,7 +181,7 @@ function _tc(c) { return typeof c === 'string' ? c.replace(/var\(--(green|red|am
 //       (his Dec 1) Details popups showed 13:58; every details time is now "Nov 18, 2026 · 1:58 PM".
 //       Save snapshot: the box says Optional and the full default label is shown under it (it was cut in the box).
 //       (Dec 1 full check) Drive backup list reads "Nov 24, 2026 · 1:58 PM"; calendar day list and rate history times too.
-//     PLS #356 Don't lose typing: every form asks Discard changes? on Cancel or X; pulling a popup down never closes it. Saving an Edit keeps what the form doesn't show (a person's Collect in currency, Dec 7).
+//     PLS #356 Don't lose typing: every form asks Discard changes? on Cancel or X; pulling a popup down never closes it. Saving an Edit keeps what the form doesn't show (a person's Collect in currency, Dec 7) and never moves an account's last activity date back.
 //       (was old #376, old #705, old #708; ask part of #199)
 //     PLS #357 What Add has, Edit has: every field you set when adding can be changed when editing. (was old #550, old #552, old #553)
 //       (his Dec 5) The fee in Edit transfer, remittance, income and External is the same fee box as Add (PSS #261), and a
@@ -669,7 +677,7 @@ html[data-theme="dark"] #add-body .ri-name{background:#2b2b3c!important;border-c
 .rc-box{background:var(--bg3);border-radius:14px;padding:0 12px}.rc-it{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}.rc-it + .rc-it{border-top:1px solid var(--border)}
 .rc-ic{font-size:16px;width:20px;text-align:center}.rc-m{flex:1;min-width:0}.rc-n{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc-c{font-size:10px;color:var(--text3)}
 .rc-a{font-size:12px;font-family:var(--mono);color:var(--text)}.rc-sum{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);padding:10px 4px 0}
-#add-body .fee-box,.fee-box.fee-edit{margin:8px 0 10px;padding:14px;background:var(--bg3)!important;border:0!important;border-radius:16px!important}.fee-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px}.fee-ic{width:24px;height:24px;border-radius:8px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--accent-t)}.fee-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fee-2>div{min-width:0}.fee-lab{display:block;font-size:10px;color:var(--text3);margin:0 0 5px 2px}.fee-opt{color:var(--text4)}.fee-in{position:relative;background:var(--bg2);border-radius:12px;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--text4);box-sizing:border-box}.fee-in input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;font:inherit;font-size:12px;color:var(--text);padding:0}.fee-in input::placeholder{color:var(--text4)}.fee-sym{font-weight:600;color:var(--text4)}.fee-pick{cursor:pointer}.fee-pick .ax-v{display:block;margin:0;color:var(--text);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:left}.fee-chev{margin-left:auto;color:var(--text4)}.fee-hint{font-size:10px;color:var(--text3);margin-top:10px;line-height:1.4}.fee-plink{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;font-weight:500;color:var(--accent-t);cursor:pointer;min-height:24px}.fee-view{margin-left:auto;font-size:11px;font-weight:500;color:var(--accent-t);cursor:pointer;letter-spacing:0} /* PSS #261 his pick A */.fee-h{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.03em;margin-bottom:10px} /* PSS #261: one fee box look in every Add form, Transfer's */
+#add-body .fee-box,.fee-box.fee-edit{margin:8px 0 10px;padding:14px;background:var(--bg3)!important;border:0!important;border-radius:16px!important}.fee-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px}.fee-ic{width:24px;height:24px;border-radius:8px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--accent-t)}.fee-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fee-2>div{min-width:0}.fee-lab{display:block;font-size:10px;color:var(--text3);margin:0 0 5px 2px}.fee-opt{color:var(--text4)}.fee-in{position:relative;background:var(--bg2);border-radius:12px;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--text4);box-sizing:border-box}.fee-in input{flex:1;min-width:0;align-self:stretch;height:auto;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;font:inherit;font-size:12px;color:var(--text);padding:0}.fee-in input::placeholder{color:var(--text4)}.fee-sym{font-weight:600;color:var(--text4)}.fee-pick{cursor:pointer}.fee-pick .ax-v{display:block;margin:0;color:var(--text);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:left}.fee-chev{margin-left:auto;color:var(--text4)}.fee-hint{font-size:10px;color:var(--text3);margin-top:10px;line-height:1.4}.fee-plink{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;font-weight:500;color:var(--accent-t);cursor:pointer;min-height:24px}.fee-view{margin-left:auto;font-size:11px;font-weight:500;color:var(--accent-t);cursor:pointer;letter-spacing:0} /* PSS #261 his pick A */.fee-h{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.03em;margin-bottom:10px} /* PSS #261: one fee box look in every Add form, Transfer's */
 .xc-fix{border-bottom:0!important}.xc-fix .xc-amtw{width:auto}.xc-fix .xc-amt{text-align:right;min-width:2ch;max-width:140px}.xc-fix .xc-fmt{left:auto;right:0} /* his Dec 4: Transfer fee amount sits at the right edge, like the other rows */
 .xc-hint{font-size:11px;color:var(--text3);line-height:1.45;padding:0 0 12px}
 .ax-addp{width:100%;background:transparent;border:0;color:var(--accent-t);font-size:12px;font-weight:600;padding:8px 0;cursor:pointer;text-align:left}
@@ -1239,7 +1247,7 @@ option{background:var(--bg3);color:var(--text)}
 .tap-x,.tap-y{position:relative}
 .tap-x{z-index:1} /* sits above the next row so the area below it works too */
 .tap-x::after{content:'';position:absolute;inset:-16px -10px -15px} /* PSS #317 (Dec 2): tap area 44px tall around a small icon */
-.tap-y::after{content:'';position:absolute;inset:-11px 0} /* PSS #317 (Dec 2): 22px links get a 44px tall tap area */
+.tap-y::after{content:'';position:absolute;inset:-13px 0} /* PSS #317 (Dec 2): 20px links get a 44px tall tap area (Dec 7: -13, the 20px pill has a 1px border inside the tap box) */
 /* PSS #317 (Dec 2): header buttons and month tabs get a 44px tap area, same look */
 #mob-menu-btn,#ph-back,#page-header .icon-btn,.ps-tab{position:relative}
 #mob-menu-btn::after{content:'';position:absolute;inset:-8px}
@@ -7560,7 +7568,7 @@ const UX_DRIVE_SNAPSHOT_LIMIT = 20;     // count — max snapshots shown in Driv
 const UX_RECON_HISTORY_LIMIT = 50;      // count — max reconciliation records kept
 
 // ── APP VERSION ──
-const APP_BUILD = '1'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
+const APP_BUILD = '3'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
 const APP_VERSION = '1.2.20'; // his Dec 4: 'dapat 1.2.20.0 kase andami nang ginawa'. // his call Oct 31: a major change gets a new number. Earlier: his call (Sep 2026): the build count stops at v-150; plain version numbers from here (1.2.0, 1.2.1 ...)
 const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after the October ships (v1.2.6, v1.2.7)
 // ── PERSONAL STRUCTURE SET #23 ── English-only UI. All user-facing strings (labels, buttons,
@@ -7568,6 +7576,16 @@ const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after
 // developer code comments, never in anything the user sees in the app.
 const APP_CHANGELOG = [
   // PSS #162 (his Dec 2): 1.2.19 is grouped by build, newest first: '1.2.19.N' = the ship with cache -N. A new ship adds its own entry on top.
+  { ver: '1.2.20.3', date: 'Dec 7, 2026', changes: [
+    '🎯 Insights "Can go to savings" counts the pays still due this month (weekly, fortnightly, twice a month or monthly), so it no longer says you are short before payday', // PLS #184
+    '⏰ A late pay still counts as coming and shows as late, and a pay that came a few days late keeps your next paydays on schedule', // PLS #184
+    '👆 Bigger tap areas on Related links and the fee amount box, same look', // PSS #317
+    '🤝 Loan notes show the rate without extra decimals, and an unchanged Save keeps them as they are', // PLS #354
+  ] },
+  { ver: '1.2.20.2', date: 'Dec 7, 2026', changes: [
+    '🩺 Diagnostics no longer warns about an investment return, which shows as its own box under the row', // PSS #320
+    '🗓️ Editing an old entry no longer moves an account\'s last activity date back', // PLS #356
+  ] },
   { ver: '1.2.20.1', date: 'Dec 7, 2026', changes: [
     '💱 Archive, Restore and Edit on a remittance take its rate along, so a removed remittance no longer changes your current rate', // PLS #151
     '🩺 Diagnostics no longer warns about transfer fees, which show as a pill on the row', // PSS #320
@@ -11200,7 +11218,7 @@ function submitExternal(type) {
   });
   const _feeAmt = _feeAddPush('ext', _feeR, _extId, date, time);
   const acct = db.accounts.find(a=>a.id===acctId);
-  if (acct) acct.lastTxDate = date;
+  if (acct && !(acct.lastTxDate > date)) acct.lastTxDate = date; // (Dec 7) only moves forward: editing an old entry no longer sets it back
   saveDBWithSync();
   closeSheet('add');
   if (currentPage==='dashboard') renderDashboard();
@@ -11676,7 +11694,7 @@ function submitAddTx() {
   const _feeAmt = s.type === 'income' ? _feeAddPush('inc', _feeR, tx.id, date, tx.time) : 0; // PSS #261: the fee, a child of this income
   // update account lastTxDate
   const acct = db.accounts.find(a=>a.id===accountId);
-  if (acct) acct.lastTxDate = date;
+  if (acct && !(acct.lastTxDate > date)) acct.lastTxDate = date; // (Dec 7) only moves forward: editing an old entry no longer sets it back
   saveDBWithSync();
   closeSheet('add');
   checkAlerts();
@@ -11843,7 +11861,7 @@ function _viaBuild(o) {
       if (f) { if (f.date !== o.date || f.time !== o.time) f.fxSnapshot = fx(); set(f, wf); }
       else db.transactions.push({ id: 'tx-' + genId(), ...wf, categoryId: 'sc-bankcharges', notes: 'Transfer fee', fxSnapshot: fx(), parentId: h.id, isAutoFee: true, createdAt: now });
     } else if (f) db.transactions = db.transactions.filter(t => t !== f);
-    const a = _viaAcct(s.acct); if (a) a.lastTxDate = o.date;
+    const a = _viaAcct(s.acct); if (a && !(a.lastTxDate > o.date)) a.lastTxDate = o.date;
     prev = s.acct;
   });
   const gone = new Set(old.filter(h => !keep.has(h.id)).map(h => h.id));
@@ -12025,9 +12043,9 @@ function submitTransfer() {
     }
   }
   const fromAcct = db.accounts.find(a=>a.id===fromId);
-  if (fromAcct) fromAcct.lastTxDate = date;
+  if (fromAcct && !(fromAcct.lastTxDate > date)) fromAcct.lastTxDate = date;
   const toAcct = db.accounts.find(a=>a.id===toId);
-  if (toAcct) toAcct.lastTxDate = date;
+  if (toAcct && !(toAcct.lastTxDate > date)) toAcct.lastTxDate = date;
 
   // 📖 USER STORY: Pag may transfer fee, gumagawa siya ng dedicated expense tx (isAutoFee).
   // Pag may "Reimbursable from [Person]" filled, automatic gumagawa pa ng linked SHARED tx
@@ -19015,7 +19033,7 @@ function saveLoanFull(loanId, direction) {
       parentTx.amount = loaned;
       if (isCross) {
         parentTx.toAmountIsActual = true;
-        parentTx.notes = `${isLent?'Lent to':'Borrowed from'} ${loan.personName} — ${expectAmt} ${expectCur} @ ${loan.agreedRate} ${acctCurr}/${expectCur}`; // PLS #354: the rate kept in full
+        parentTx.notes = `${isLent?'Lent to':'Borrowed from'} ${loan.personName} — ${expectAmt} ${expectCur} @ ${_rateNote(loan.agreedRate, parentTx.notes)} ${acctCurr}/${expectCur}`; // PLS #354: the rate kept in full (12 digits: no float noise like 8.147104968248039, Dec 7)
       } else {
         if (parentTx.toAmountIsActual) delete parentTx.toAmountIsActual; // PLS #354: an unchanged Save leaves a saved false as it is
         parentTx.notes = hasExp ? _loanSameNote(isLent, loan.personName, loan.amount, loan.currency) : `${isLent?'Lent to':'Borrowed from'} ${loan.personName}`; // PLS #312
@@ -19026,7 +19044,7 @@ function saveLoanFull(loanId, direction) {
       // on a Save with nothing changed. The note is rebuilt from the loan's own stored figures.
       const _x = loan.agreedRate > 0 && loan.loanedCurrency && loan.currency !== loan.loanedCurrency;
       parentTx.notes = _x
-        ? `${isLent?'Lent to':'Borrowed from'} ${loan.personName} — ${loan.amount} ${loan.currency} @ ${loan.agreedRate} ${loan.loanedCurrency}/${loan.currency}` /* PLS #354: rate in full */
+        ? `${isLent?'Lent to':'Borrowed from'} ${loan.personName} — ${loan.amount} ${loan.currency} @ ${_rateNote(loan.agreedRate, parentTx.notes)} ${loan.loanedCurrency}/${loan.currency}` /* PLS #354: rate in full */
         : (loan.loanedAmount != null ? _loanSameNote(isLent, loan.personName, loan.amount, loan.currency)
           : ((parentTx.notes || '').startsWith(`${isLent?'Lent to':'Borrowed from'} ${loan.personName} — `) ? parentTx.notes : `${isLent?'Lent to':'Borrowed from'} ${loan.personName}`)); // PLS #312. PLS #318: an old loan with no saved rate keeps the rate written in its note
     }
@@ -19783,6 +19801,8 @@ function updateAddLoanFx() {
 }
 
 // PLS #312: same-currency loan with an expected amount: "Lent to Beng, P74.00 to be paid back"
+// PLS #354 (Dec 7): a rate written in a note keeps 12 significant digits (11.0381666667, 12.8999); the saved rate itself stays in full
+const _rateNote = (r, was) => { const n = +r; if (!isFinite(n)) return String(r); const m = /@ ([0-9.]+) /.exec(was || ''); if (m && Math.abs(+m[1] - n) <= Math.abs(n) * 1e-9) return m[1]; return String(+n.toPrecision(12)); }; // PLS #354: an unchanged Save keeps the rate as the note wrote it
 function _loanSameNote(isLent, person, amt, cur) { return `${isLent ? 'Lent to' : 'Borrowed from'} ${person}, ${fmt(amt, cur)} to be paid back`; }
 function saveAddLoan(direction) {
   const person = document.getElementById('nl-person')?.value?.trim();
@@ -19843,7 +19863,7 @@ function saveAddLoan(direction) {
     accountId,
     date, time,
     notes: isCross
-      ? `${isLent?'Lent to':'Borrowed from'} ${person} — ${expectAmt} ${loanCurr} @ ${agreedRate} ${acctCurr}/${loanCurr}` /* PLS #354: rate in full, same as Edit, so an unchanged Save keeps the note */
+      ? `${isLent?'Lent to':'Borrowed from'} ${person} — ${expectAmt} ${loanCurr} @ ${_rateNote(agreedRate)} ${acctCurr}/${loanCurr}` /* PLS #354: rate in full, same as Edit, so an unchanged Save keeps the note */
       : hasExp ? _loanSameNote(isLent, person, loanAmount, loanCurr) : `${isLent?'Lent to':'Borrowed from'} ${person}`, // PLS #312
     fxSnapshot: buildFxSnapshot(date, time),
     parentId: null,
@@ -29176,7 +29196,7 @@ function runDiagLinkedTxns() {
     });
     let renders = '(renderer missing)';
     if (typeof buildLinkedChildrenHTML === 'function') {
-      try { renders = buildLinkedChildrenHTML(p).length > 0 ? 'YES ✅' : (kids.every(c => PAY(c) || c.archived) ? 'not needed, payments are in the details ✅' : kids.every(c => PAY(c) || c.archived || c.isAutoForex || c.isFxRealized) ? 'shown in the details as a gain or loss line ✅' : kids.every(c => PAY(c) || c.archived || c.isAutoForex || c.isFxRealized || c.isAutoFee) ? 'fee shown as a pill on the row ✅' : 'NO ⚠️'); } // PSS #320 (Dec 5): fees are pills (PSS #284), not a nested card
+      try { renders = buildLinkedChildrenHTML(p).length > 0 ? 'YES ✅' : (kids.every(c => PAY(c) || c.archived) ? 'not needed, payments are in the details ✅' : kids.every(c => PAY(c) || c.archived || c.isAutoForex || c.isFxRealized) ? 'shown in the details as a gain or loss line ✅' : kids.every(c => PAY(c) || c.archived || c.isAutoForex || c.isFxRealized || c.isAutoFee) ? 'fee shown as a pill on the row ✅' : (typeof invReturnNestedHTML === 'function' && invReturnNestedHTML(p)) ? 'return shown as a box under the row ✅' : 'NO ⚠️'); } // (Dec 7) investment return = its own box (PSS #11), not a false warning // PSS #320 (Dec 5): fees are pills (PSS #284), not a nested card
       catch (e) { renders = 'error: ' + e.message; }
     }
     _diagLog('  → nested card renders: ' + renders);
@@ -34169,9 +34189,7 @@ function _insTripAhead() {
   if (!(nd > 0 && tot > 0)) return { tone: 'accent', ico: 'plane', title, sub: `${when} No past trip to go by yet, so this one will set the guide.`, go: `_insGo('calendar','${currMonthKey()}')`, n: '' };
   const perDay = tot / nd, est = perDay * days, extra = Math.max(0, (perDay - usDay) * days);
   // paydays left before it starts
-  let pays = 0; try { const sal = _insPayTxs().map(t => t.date).sort();
-    const ds = [...new Set(sal)].slice(-4), gaps = ds.map((d, i) => i ? diff(d, ds[i - 1]) : 0).slice(1), step = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
-    if (step >= 7 && step <= 31) for (let d = _insAd(ds[ds.length - 1], step); d < up.from; d = _insAd(d, step)) if (d > td) pays++; } catch (e) {}
+  let pays = 0; try { const pl = _insPayPlan(); if (pl) pays = _insPayDue(pl, _insAd(td, -pl.tol), _insAd(up.from, -1)).length; } catch (e) {} // PLS #184: same paydays everywhere
   const save = extra > 0 ? (pays > 0 ? (pays === 1 ? ` Set aside ${D(extra)} on your next payday to cover the extra.` : ` Set aside ${D(extra / pays)} on each of your next ${pays} paydays to cover the extra.`) : ` Set aside ${D(extra)} now to cover the extra.`) : '';
   return { tone: 'accent', ico: 'plane', title, sub: `${when} ${nt === 1 ? 'Your last trip' : 'Your past trips'} ran about ${D(perDay)} a day${usDay > 0 ? ` vs ${D(usDay)} on a usual day` : ''}, so plan around ${D(est)}.${extra > 0 ? ` That's ${D(extra)} more than usual days.` : ''}${save}`, go: `_insGo('calendar','${currMonthKey()}')`, n: '' };
 }
@@ -34311,9 +34329,8 @@ function _insHeadsUp() {
     return { tone: 'amber', ico: 'inCircle', title: `Your last pay was ${Math.round((1 - a / med) * 100)}% smaller`, sub: `${fmt(a, last.currency)} on ${dd(last.date)} vs your usual ${fmt(med, last.currency)}. Plan until the next pay on ${fmt(a, last.currency)}, not the usual.`, go: go('income'), w: 55 }; });
   // money on hand until the next pay, when it looks tight
   T(() => { const sal = _insPayTxs().map(t => t).sort((a, b) => a.date < b.date ? -1 : 1);
-    if (sal.length < 4) return null; const cur = sal[sal.length - 1].currency, ds = [...new Set(sal.filter(t => t.currency === cur).map(t => t.date))].slice(-4);
-    const g = ds.slice(1).map((d, i) => diff(d, ds[i])), step = Math.round(g.reduce((a, b) => a + b, 0) / g.length); if (!(step >= 7 && step <= 31)) return null;
-    let nx = _insAd(ds[ds.length - 1], step); while (nx <= td) nx = _insAd(nx, step); const n = diff(nx, td); if (n < 2) return null;
+    if (sal.length < 4) return null; const pl = _insPayPlan(); if (!pl) return null; const cur = pl.cur; // PLS #184: same paydays everywhere
+    const nx = _insPayDue(pl, _insAd(td, -pl.tol), _insAd(td, 70))[0]; if (!nx) return null; // a late pay: could come any day, so no countdown const n = diff(nx, td); if (n < 2) return null;
     const bal = db.accounts.filter(a => isLiquidAccount(a) && a.currency === cur).reduce((s, a) => s + (Number(getAcctBalance(a.id, td)) || 0), 0); if (!(bal > 0)) return null;
     const L = _wtsTxs(cur, _insAd(td, -60), _insAd(td, -1)).filter(t => !_isVacDay(t.date)), perDay = L.reduce((s, t) => s + amt(t), 0) / 60, need = perDay * n;
     if (!(need > 0) || bal > need * 1.25) return null;
@@ -34373,6 +34390,54 @@ function _insPayTxs() {
       if (am.filter(a => Math.abs(a - med) <= med * 0.4).length < am.length * 0.6) continue;
       const score = toPhp(med, L[0].currency) * ds.length; if (!best || score > best.score) best = { score, L }; }
     return best ? best.L : []; });
+}
+// -- PLS #184 -- (his Dec 7: "some countries pay fortnightly, others like the Philippines every 15 days") the pay rhythm
+// is read from his own pay dates: pays that keep landing on the same days of the month (15th and 30th, or one day a
+// month; a day or two early for weekends is fine) repeat on those days, clamped to short months (30th -> Feb 28);
+// pays on the same weekday each time, or anything else, repeat every N days (weekly, fortnightly, every 4 weeks).
+// (his Dec 7: "paano pag nadelay yung sahod") each payday is matched to a pay that came for it: up to half a cycle late
+// or any time after the payday before (early, e.g. a Christmas pay). A late pay keeps the next paydays on schedule; a
+// payday with no pay yet stays expected for half a cycle ("late"), then counts as missed. Used by Next pay, Can go to
+// savings, money until the next pay and the trip set-aside, so they all expect the same paydays.
+function _insPayPlan() {
+  return _tmGet('insPayPlan|' + today(), () => { try {
+    const sal = _insPayTxs().slice().sort((a, b) => a.date < b.date ? -1 : 1); if (sal.length < 3) return null;
+    const last = sal[sal.length - 1], cur = last.currency, ds = [...new Set(sal.filter(t => t.currency === cur).map(t => t.date))]; if (ds.length < 3) return null;
+    const dn = (a, b) => Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5), dim = k => new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate(), wkd = k => new Date(k + 'T12:00').getDay();
+    const r6 = ds.slice(-6), g = r6.slice(1).map((d, i) => dn(d, r6[i])).sort((x, y) => x - y), step = g[Math.floor(g.length / 2)]; // middle gap: one late or missed pay doesn't change it
+    if (!(step >= 7 && step <= 31)) return null;
+    let days = null; const per = step >= 12 && step <= 18 ? 2 : step >= 26 && step <= 33 ? 1 : 0;
+    const rec = per ? ds.slice(-(per * 3)) : ds.slice(-6);
+    // pays on one weekday every time = a fixed cycle (weekly, fortnightly, every 4 weeks), even when it looks like set days
+    const wd = {}; rec.forEach(k => { const w = wkd(k); wd[w] = (wd[w] || 0) + 1; });
+    const topW = +Object.keys(wd).sort((a, b) => wd[b] - wd[a])[0], oneWd = rec.length && wd[topW] >= Math.ceil(rec.length * 0.8);
+    if (per && rec.length >= per * 2 && !oneWd) {
+      // day of month, the last days counted from the month end so 30th, 31st and Feb 28th sit together
+      const pv = rec.map(k => { const d = +k.slice(8, 10), m = dim(k); return { d, v: d > m - 4 ? 31 - (m - d) : d }; }).sort((a, b) => a.v - b.v);
+      let cut = pv.length; if (per === 2) { let bg = -1; for (let i = 1; i < pv.length; i++) if (pv[i].v - pv[i - 1].v > bg) { bg = pv[i].v - pv[i - 1].v; cut = i; } }
+      const grp = per === 2 ? [pv.slice(0, cut), pv.slice(cut)] : [pv];
+      const md = G => { const c = {}; G.forEach(x => { c[x.v] = (c[x.v] || 0) + 1; }); return +Object.keys(c).sort((a, b) => c[b] - c[a] || b - a)[0]; };
+      // one late or odd pay per group is allowed (a delayed pay doesn't break the rhythm)
+      if (grp.every(G => G.length && G.filter(x => Math.abs(x.v - md(G)) <= 3).length >= Math.max(1, G.length - (G.length >= 3 ? 1 : 0))))
+        days = grp.map(G => { const mv = md(G), c = {}; G.filter(x => Math.abs(x.v - mv) <= 3).forEach(x => { c[x.d] = (c[x.d] || 0) + 1; }); return +Object.keys(c).sort((a, b) => c[b] - c[a] || b - a)[0]; }).sort((a, b) => a - b); }
+    // a fixed cycle runs from the latest pay on its usual weekday, so one late pay doesn't shift the next ones
+    const anchor = !days && step % 7 === 0 ? ([...ds].reverse().find(k => wkd(k) === topW) || last.date) : last.date;
+    const pays = [...new Set(db.transactions.filter(t => t.type === 'income' && !t.archived && t.date && t.categoryId === last.categoryId && t.currency === cur && Number(t.amount) > 0).map(t => t.date))].sort();
+    return { last: last.date, anchor, step, days, tol: Math.max(3, Math.floor(step / 2)), pays, amt: Number(last.amount) || 0, cur, cat: last.categoryId, a: fmt(last.amount, cur) };
+  } catch (e) { return null; } });
+}
+// paydays from..to (dates as text) that no pay has come for yet; pass from = today minus pl.tol to keep late ones
+function _insPayDue(pl, from, to) {
+  if (!pl) return []; const dn = (a, b) => Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5);
+  const s0 = _insAd(from < pl.last ? from : pl.last, -(pl.step * 3 + pl.tol)), sl = [];
+  if (pl.days) { for (let mk = s0.slice(0, 7), i = 0; mk <= to.slice(0, 7) && i < 60; mk = _mkAdd(mk, 1), i++) { const m = new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0).getDate();
+      for (const d of pl.days) { const k = `${mk}-${String(Math.min(d, m)).padStart(2, '0')}`; if (k >= s0 && k <= to) sl.push(k); } } }
+  else { let k = pl.anchor; for (let i = 0; k > s0 && i < 200; i++) k = _insAd(k, -pl.step); for (let i = 0; k <= to && i < 400; i++, k = _insAd(k, pl.step)) if (k >= s0) sl.push(k); }
+  const cov = sl.map(() => false);
+  for (const p of pl.pays) { if (p < _insAd(s0, -pl.tol)) continue;
+    for (let i = 0; i < sl.length; i++) { if (cov[i]) continue; const prev = i ? sl[i - 1] : _insAd(sl[i], -pl.step);
+      if (p > prev && dn(p, sl[i]) <= pl.tol) { cov[i] = true; break; } if (dn(p, sl[i]) < 0) break; } }
+  return sl.filter((k, i) => !cov[i] && k >= from && k <= to);
 }
 function _insNEnt(b, plan, k, mk) { const keys = new Set(Object.keys(plan.alloc)); return _wtsTxs(b.currency, mk + '-01', _wtsMonthEnd(mk)).filter(t => _txMatchesAlloc(t, k, keys) && t.date <= today()).reduce((st, t) => st.add(t.date), new Set()).size; } // few days with big buys: a daily rate means nothing
 function _insVsLast(now) {
@@ -34610,11 +34675,9 @@ function renderAnalyticsAISummary(mkSel) {
         P(nOver === bl.length ? 'red' : nOver ? 'amber' : 'green', 'wallet', nOver === bl.length ? (_dl ? `Over plan, ${_dl} ${_dl === 1 ? 'day' : 'days'} to go` : `Over plan on the last day`) : `Left to spend until ${_end}`,
           `${parts.join('. ')}.${soon.length ? ` Still to come: ${_esc(soon.join(', '))}.` : ''}`, goRep('spending'), { k:'bud', lab:'Left to spend', fig: bl.length === 1 ? (bl[0].left >= 0 ? fmt(bl[0].left, bl[0].bb.currency) : fmt(-bl[0].left, bl[0].bb.currency) + ' over') : '', bl, dl: _dl, sub: soon.length ? `Still to come: ${_esc(soon.join(', '))}.` : '' }); } } catch (e) {}
     // 2. income, with the next pay
-    const _np = (() => { try { const sal = _insPayTxs().sort((x, y) => x.date < y.date ? -1 : 1);
-      if (sal.length < 3) return null; const last = sal[sal.length - 1], ds = [...new Set(sal.filter(t => t.currency === last.currency).map(t => t.date))].slice(-4);
-      const gaps = ds.map((d, i) => i ? Math.round((new Date(d + 'T12:00') - new Date(ds[i - 1] + 'T12:00')) / 864e5) : 0).slice(1), step = Math.round(gaps.reduce((x, y) => x + y, 0) / gaps.length);
-      if (!(step >= 7 && step <= 31)) return null; const nx = _insAd(last.date, step); return nx > today() ? { d: nx, a: fmt(last.amount, last.currency) } : null; } catch (e) { return null; } })();
-    const _npTxt = _np ? ` Next pay around ${new Date(_np.d + 'T12:00').toLocaleDateString('en',{month:'short',day:'numeric'})}, last one was ${_np.a}.` : '';
+    const _np = (() => { try { const pl = _insPayPlan(); if (!pl) return null; const nx = _insPayDue(pl, _insAd(today(), -pl.tol), _insAd(today(), 70))[0]; // PLS #184: same paydays everywhere; a late pay stays expected
+      return nx ? { ...pl, d: nx, late: nx < today() } : null; } catch (e) { return null; } })();
+    const _npTxt = _np ? (_np.late ? ` Pay due ${new Date(_np.d + 'T12:00').toLocaleDateString('en',{month:'short',day:'numeric'})} is not in yet, last one was ${_np.a}.` : ` Next pay around ${new Date(_np.d + 'T12:00').toLocaleDateString('en',{month:'short',day:'numeric'})}, last one was ${_np.a}.`) : '';
     if (income <= 0.005) P('grey', 'inCircle', `No income yet this month`, _npTxt.trim() || (_lastFull && _lastFull.income > 0 ? `${_lastMon} had ${money(_lastFull.income)} in all.` : 'Nothing logged yet.'), goRep('income'), { k:'inc', lab:'Income', fig: money(0), v: 0, ref: _lastFull ? _lastFull.income || 0 : 0, np: _np });
     else if (_lastFull && (_lastFull.income||0) > 0) P(income > _lastFull.income ? 'green' : 'grey', 'inCircle', `${money(income)} came in so far`, `${pc(income / _lastFull.income * 100)}% of ${_lastMon}'s ${money(_lastFull.income)}.${_npTxt}`, goRep('income'), { k:'inc', lab:'Income', fig: money(income), v: income, ref: _lastFull.income, np: _np, sub: _npTxt.trim() });
     else if (income > 0) P('green', 'inCircle', `${money(income)} came in so far`, `So far this month.${_npTxt}`, goRep('income'), { k:'inc', lab:'Income', fig: money(income), v: income, ref: 0, np: _np, sub: _npTxt.trim() });
@@ -34629,9 +34692,17 @@ function renderAnalyticsAISummary(mkSel) {
         `${[a1, a2].filter(Boolean).join(', ')}${a1 || a2 ? '.' : ''}${projSpend > 0 && dayNow >= WTS_MIN_DAY && _dl > 0 && !_trN ? ` Ends near ${money(projSpend)} at this pace.` : ''}${_tn}`, goRep('spending'), { k:'spd', lab:'Spent', fig: money(spend), v: spend, usual: avg6 > 0 && dayNow >= 7 && !_trN ? avg6 * monthGone : 0, avg: avg6, proj: projSpend > 0 && dayNow >= WTS_MIN_DAY && _dl > 0 && !_trN ? projSpend : 0, gone: monthGone, sub: `${a1 ? a1 + '.' : ''}${_tn}`.trim() });
     } else if (lastSpend > 0) P('grey', 'outCircle', `No spending logged yet`, `${money(lastSpend)} by this time last month.`, goRep('spending'));
     // 4. what you keep, and where it ends
-    if (income > 0) { const endKeep = income - projSpend;
+    // PLS #184 (Dec 7, his report: 'Short at this pace' on Dec 7 with two paydays still to come): month-end spending is held
+    // against month-end income, so pays still due this month (from the pay rhythm found in his own entries, not hard-coded)
+    // count too; a pay already logged near that date is not counted twice.
+    let _pIn = 0; const _pDs = [];
+    try { if (_np && _np.amt > 0) { const me = `${mk}-${String(daysInMth).padStart(2,'0')}`;
+      for (const d of _insPayDue(_np, _insAd(today(), -_np.tol), me)) {
+        _pIn += _inDisplay(toPhp(_np.amt, _np.cur)); _pDs.push(new Date(d + 'T12:00').toLocaleDateString('en',{month:'short',day:'numeric'}) + (d < today() ? ' (late)' : '')); } } } catch (e) { _pIn = 0; _pDs.length = 0; }
+    const _pTxt = _pDs.length ? ` Counts ${_pDs.length === 1 ? 'the pay' : `${_pDs.length} pays`} still due ${_pDs.length > 2 ? _pDs.slice(0, -1).join(', ') + ' and ' + _pDs[_pDs.length - 1] : _pDs.join(' and ')}.` : '';
+    if (income > 0) { const incEnd = income + _pIn, endKeep = incEnd - projSpend;
       if (dayNow >= WTS_MIN_DAY && _dl > 0 && !_vacList().some(v => v.from <= today() && v.to >= mk + '-01')) P(endKeep > 0 ? 'green' : 'red', 'target', endKeep > 0 ? `About ${money(endKeep)} can go to savings` : `This pace ends ${money(endKeep)} short`,
-        endKeep > 0 ? `What's left by ${_end} if the pace holds. You're at ${money(net)} now, ${savingsRate.toFixed(0)}% of income.` : `Unless more comes in by ${_end}. You're at ${net >= 0 ? '' : '−'}${money(net)} now.`, goRep('cashflow'), { k:'sav', lab: endKeep > 0 ? 'Can go to savings' : 'Short at this pace', fig: money(Math.abs(endKeep)), inc: income, proj: projSpend, keep: endKeep, sub: net >= 0 ? `You're at ${money(net)} now${income > 0 ? `, ${savingsRate.toFixed(0)}% of income` : ''}.` : `You're ${money(-net)} past income now.` }); }
+        (endKeep > 0 ? `What's left by ${_end} if the pace holds. You're at ${money(net)} now, ${savingsRate.toFixed(0)}% of income.` : `Unless more comes in by ${_end}. You're at ${net >= 0 ? '' : '−'}${money(net)} now.`) + _pTxt, goRep('cashflow'), { k:'sav', lab: endKeep > 0 ? 'Can go to savings' : 'Short at this pace', fig: money(Math.abs(endKeep)), inc: incEnd, proj: projSpend, keep: endKeep, sub: (net >= 0 ? `You're at ${money(net)} now${income > 0 ? `, ${savingsRate.toFixed(0)}% of income` : ''}.` : `You're ${money(-net)} past income now.`) + _pTxt }); }
     // 5. the biggest spend, and whether it was planned
     if (topCat) { let pl = '';
       let nPl = 0; // in two budgets (two currencies) the plan line would mix them, so it says nothing then
@@ -34744,7 +34815,7 @@ function renderAnalyticsAISummary(mkSel) {
     return `<svg width="56" height="68" viewBox="0 0 56 68" aria-hidden="true"><rect x="17" y="3" width="22" height="7" rx="2.5" fill="var(--text3)" opacity=".55"/>
       <clipPath id="insjar"><path d="M14 12 H42 Q48 16 48 24 V58 Q48 66 40 66 H16 Q8 66 8 58 V24 Q8 16 14 12 Z"/></clipPath>
       <path d="M14 12 H42 Q48 16 48 24 V58 Q48 66 40 66 H16 Q8 66 8 58 V24 Q8 16 14 12 Z" fill="var(--bg2)"/>
-      <g clip-path="url(#insjar)"><rect x="0" y="${y.toFixed(1)}" width="56" height="${(70 - y).toFixed(1)}" fill="var(--green)" opacity=".85"/>${f > 0 ? `<path d="M0 ${y.toFixed(1)} Q14 ${(y - 3).toFixed(1)} 28 ${y.toFixed(1)} T56 ${y.toFixed(1)}" fill="var(--green)"/>` : ''}</g>
+      <g clip-path="url(#insjar)">${f > 0 ? `<rect x="0" y="${y.toFixed(1)}" width="56" height="${(70 - y).toFixed(1)}" fill="var(--green)" opacity=".85"/>` : ''}${f > 0 ? `<path d="M0 ${y.toFixed(1)} Q14 ${(y - 3).toFixed(1)} 28 ${y.toFixed(1)} T56 ${y.toFixed(1)}" fill="var(--green)"/>` : ''}</g>
       <path d="M14 12 H42 Q48 16 48 24 V58 Q48 66 40 66 H16 Q8 66 8 58 V24 Q8 16 14 12 Z" fill="none" stroke="var(--text3)" stroke-opacity=".45"/>
       <text x="28" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">${lab}</text></svg>`; };
   const _slice = (sh, ico) => { const r = 26, C = 2 * Math.PI * r, f = Math.min(1, sh / 100);
@@ -34761,7 +34832,7 @@ function renderAnalyticsAISummary(mkSel) {
   const _chip = (t, c) => `<span class="ins-chip ins-c-${c}">${t}</span>`;
   const _doLine = t => t ? `<div class="ins-do">${_ico('right', 12)}<span>${t}</span></div>` : '';
   const _act = z => {
-    if (z.k === 'inc') return [z.ref > 0 && z.v >= z.ref ? _chip('Ahead', 'g') : _chip('On the way', 'n'), z.np ? `Next pay ${new Date(z.np.d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}: move your savings that same day` : ''];
+    if (z.k === 'inc') return [z.np && z.np.late ? _chip('Pay late', 'a') : z.ref > 0 && z.v >= z.ref ? _chip('Ahead', 'g') : _chip('On the way', 'n'), z.np ? (z.np.late ? `Pay due ${new Date(z.np.d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })} is late: hold off on savings until it's in` : `Next pay ${new Date(z.np.d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}: move your savings that same day`) : ''];
     if (z.k === 'spd') { const r = z.usual > 0 ? z.v / z.usual : 0, room = z.avg - z.v;
       return [!z.usual ? _chip('So far', 'n') : r <= 1 ? _chip('On track', 'g') : r <= 1.2 ? _chip('Watch', 'a') : _chip('Slow down', 'r'),
         !z.usual || _dLeft <= 0 ? '' : r <= 1 ? `Keep this pace to finish under your usual` : room > 0 ? `Keep under <b>${money(room / _dLeft)}</b> a day to end at your usual` : `Needs only until ${_endLbl}, you're past your usual month`]; }
