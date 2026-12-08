@@ -130,6 +130,14 @@ function _tc(c) { return typeof c === 'string' ? c.replace(/var\(--(green|red|am
 //     PSS #320 SETTINGS (his Dec 7): one profile card (name, where you live, Edit); groups Money / Display / Sync and storage /
 //       Data / About and checks; monotone icons; values as pills, flags, live rate, sync dot, storage bar, status pill; no row
 //       lines in Settings; PC selected row = darker accent shade, no side bar; version shown as 1.2.20.N everywhere.
+//     PSS #169 AUTO-ALLOCATE (his Dec 8, follow a transaction's details): icon in a soft circle (no ring), centred title,
+//       budget, hero 'left to plan'; one-tap actions under it; plain amounts, soft lock. Bottom bar (his Dec 8): solid line on
+//       top, Limit pill with pencil (tap to change, stays a pill; on a phone the popup slides up above the keypad) + left,
+//       Needs and Wants split bar, key with 'K planned' on the right; line->pill = key->buttons = 18px, no line above buttons; Apply | Close side by side
+//       like Edit | Archive, no X. Popup titles use normal (not equal-width) digits so hyphens are not spaced (PSS #214).
+//       Rows = Planning rows: 'K spent · usual K' one line, green bar spent vs plan (red when over), amount 12/600 with
+//       Locked / Unlocked (state words, his pick A) 10px 2px under it, no lines between rows (his pick A). Warning one line;
+//       Other categories = section label + 'N with no recent spending ›'; How it works folds away (bullet list, his pick).
 //     PLS #186 (his Dec 5): Insights "Left to spend" adds this month's rollover, same as Dashboard and Planning.
 //     PLS #184 (his Dec 7): Insights "Can go to savings / Short at this pace" holds month-end spending against month-end
 //       income: pays still due this month (from the pay rhythm in the entries) count, a pay already logged near that date
@@ -1631,7 +1639,7 @@ option{background:var(--bg3);color:var(--text)}
 /* PSS #169 / #168 editor actions and warning */
 .al-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 2px}
 .al-act{border:0;background:var(--bg3);color:var(--text2);font-size:11px;font-weight:600;height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;cursor:pointer}
-html[data-theme="dark"] .al-act{background:#2b2b3c;color:var(--text)}
+html[data-theme="dark"] .al-act,html[data-theme="dark"] .al-limpill{background:#2b2b3c;color:var(--text)} /* PSS #318: the Limit pill is grey like the other pills (his Dec 8) */
 .al-in.al-low{border-color:var(--red)!important}
 /* PLS #205: budget bar in the allocation editor. PSS #174 (his ask, Oct 2026): mini size, the bar was 86px tall, now ~63px */
 #al-bar{padding:8px 16px 6px;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0}
@@ -1662,6 +1670,7 @@ html[data-theme="dark"] .al-act{background:#2b2b3c;color:var(--text)}
 }
 .dlg-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .dlg-title{font-size:16px;font-weight:600} /* PSS #214: every sheet and dialog title is 16px/600 */
+.dlg-title,.sheet-title,.fs-title{font-variant-numeric:normal} /* PSS #214 (Dec 8): titles are words; equal-width digits made the hyphen in 'Auto-allocate' look spaced out */
 b,strong{font-weight:600} /* PSS #177: one bold weight, browsers default these to 700 */
 /* PSS #175 (same-proportion rule, Oct 2026): a popup with no title keeps only the close button's own height on top, no line under it (was a 65px empty strip) */
 .dlg:not(.rv-shell) > .dlg-header:has(.dlg-title:empty){padding:20px 20px 0;border-bottom:0} /* PSS #322 (his Nov 24): X and share sit 21px from the edges, in line with the cards */
@@ -2153,6 +2162,91 @@ body.pg-list #page-content > .page-pad,body.pg-list #page-content > div > .page-
 .al-lim-prev{font-size:10px;color:var(--text3);margin-top:6px;text-align:right}
 .al-in{width:76px!important;padding:8px 10px!important;text-align:right;font-size:14px!important;font-weight:600;flex-shrink:0}
 .al-row{gap:10px}
+.al-ef .al-hero{text-align:center;padding:2px 0 14px}
+.al-ef .al-hero-n{font-size:30px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.al-ef .al-hero-l{font-size:11px;color:var(--text3);margin-top:4px}
+.al-ef{display:flex;flex-direction:column} .al-ef > *{order:3} .al-ef #alloc-summary{display:contents} .al-ef .fs-head{order:0} .al-ef #al-lim{order:1} .al-ef .al-acts{order:2}
+.al-ef .al-acts{justify-content:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;gap:6px}
+.al-ef .fs-head{margin-bottom:16px}
+.al-ef .al-act{height:auto;padding:8px 12px;font-size:11px;font-weight:500;background:var(--bg3);color:var(--text2);white-space:nowrap;flex-shrink:0}
+.al-ef .al-lim:not(.editing){display:flex;justify-content:center;padding:0;background:none!important;box-shadow:none!important;margin:-6px 0 14px}
+.al-ef .al-lim.editing{display:flex;flex-direction:column;align-items:center;padding:0;background:none!important;box-shadow:none!important;margin:-6px 0 14px}
+.al-limpill.on{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--text3);cursor:text}
+.al-limpill .al-lim-sym{margin-right:-5px}
+.al-limpill .al-lim-in{all:unset;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;width:6ch;min-width:3ch;font-size:11px;font-weight:600;color:var(--text);text-align:left;caret-color:var(--accent);font-variant-numeric:tabular-nums}
+.al-ef .al-lim.editing .al-lim-prev{font-size:10px;color:var(--text3);margin-top:6px;text-align:center}
+.al-amtcol{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0}
+.al-spt{font-size:10px;color:var(--text3);margin-top:-4px;white-space:nowrap}
+.al-howc{background:var(--bg3);border-radius:14px;padding:4px 16px;margin-top:8px}
+.al-hw{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.al-hw + .al-hw{background-image:repeating-linear-gradient(to right,var(--border) 0 3px,transparent 3px 6px);background-repeat:no-repeat;background-size:calc(100% - 40px) 1px;background-position:40px 0}
+.al-hw-i{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--text2)}
+.al-hw-t{font-size:12px;font-weight:600;color:var(--text);line-height:1.3}
+.al-hw-d{font-size:11px;color:var(--text3);line-height:1.45;margin-top:2px}
+html[data-theme="dark"] .al-hw-i{background:#2b2b3c}
+.al-ef .al-how[open] > summary{border-radius:14px}
+.al-ef .al-row .al-rbar{max-width:none;height:4px;margin-top:7px}
+.al-ef .al-row .al-rbar i{background:var(--green)}
+.al-ef .al-row .al-rbar.full i{background:var(--red)}
+.al-ef .al-amtcol{gap:2px}
+.al-ef .al-amtcol .al-in{padding:2px 0!important}
+.al-ef .al-lock{width:auto;height:22px;border-radius:999px;padding:0 8px;gap:4px;font-size:10px;font-weight:500;display:inline-flex;align-items:center;position:relative}
+.al-ef .al-lock::after{content:'';position:absolute;inset:-11px -4px;background:none!important;border-radius:0}
+.al-ef .al-lock,.al-ef .al-lock.on{background:transparent!important;box-shadow:none!important;padding:0}
+.al-ef .al-lock.on{color:var(--accent-t);font-weight:600}
+.al-ef .al-amtcol .al-lock{margin:0!important;width:auto!important;min-width:0!important;flex-shrink:0}
+/* his Dec 8 'malaki spacing at font': same as Planning rows -- amount 12/600, line under it 10px, 2px apart */
+.al-ef .al-amtcol{gap:2px!important}
+.al-ef .al-amtcol .al-in{font-size:12px!important;font-weight:600!important;line-height:normal!important;height:auto!important;min-height:0!important;padding:0!important}
+.al-ef .al-amtcol .al-lock{height:auto!important;line-height:normal;font-size:10px;font-weight:400;gap:3px}
+.al-ef .al-amtcol .al-lock.on{font-weight:500}
+.al-ef .al-amtcol .al-lock svg{width:10px;height:10px}
+/* his Dec 8 'pangit yung divider': no lines between the category rows here, more air instead */
+.al-ef .fs-feed > * + *{background-image:none!important}
+.al-ef .fs-feed .al-row{padding-top:13px;padding-bottom:13px}
+.al-ef .al-lock svg{width:12px;height:12px;flex-shrink:0}
+.al-ef .al-amtcol .al-in{width:68px!important}
+.al-ef .al-in::-webkit-inner-spin-button,.al-ef .al-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} .al-ef .al-in{-moz-appearance:textfield;-webkit-appearance:none;appearance:none} /* the number ends on the same edge as Lock */
+.al-ef .al-row .al-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.al-howl{margin:10px 4px 0;padding:0 0 0 16px;font-size:11px;line-height:1.5;color:var(--text2)}
+.al-howl li{margin:0 0 6px}
+.al-howl b{color:var(--text);font-weight:600}
+.al-rbar{height:3px;border-radius:2px;background:var(--bg4);margin-top:6px;max-width:150px;overflow:hidden}
+.al-rbar i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .25s}
+.al-rbar.full i{background:var(--red)}
+.al-ef :is(.al-how,.al-other) > summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:14px 16px;font-size:12px;font-weight:500;color:var(--text);background:var(--bg3)!important;box-shadow:none!important}
+.al-ef :is(.al-how,.al-other) > summary::-webkit-details-marker{display:none}
+.al-ef :is(.al-how,.al-other) .al-chev{color:var(--text3);transition:transform .2s}
+.al-ef :is(.al-how,.al-other)[open] .al-chev{transform:rotate(90deg)}
+.al-ef .al-how{margin-top:14px}
+.al-limpill{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--bg3);color:var(--text3);font-size:11px;font-weight:500;padding:6px 12px;border-radius:999px;cursor:pointer}
+.al-limpill b{color:var(--text);font-weight:600}
+.al-limpill svg{color:var(--accent-t)}
+.al-seg{display:flex;gap:2px;height:6px;margin:7px 0 6px;border-radius:3px;overflow:hidden;background:var(--bg4)}
+.al-seg i{display:block;height:100%;transition:width .25s}
+.al-seg i.n{background:var(--accent)} .al-seg i.w{background:color-mix(in srgb,var(--accent) 45%,var(--bg2))}
+[data-theme="dark"] .al-seg i.w,[data-theme="dark"] .al-key i.w{background:color-mix(in srgb,var(--accent) 50%,var(--text3))}
+.al-key{display:flex;gap:12px;font-size:10px;color:var(--text3);margin-bottom:2px}
+.al-key-tot{margin-left:auto}
+#al-bar .al-bar-top{align-items:center;margin-bottom:8px}
+#al-bar .al-lim{display:flex;padding:0;margin:0;background:none!important;box-shadow:none!important}
+#al-bar .al-lim-prev{display:none}
+.al-key i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--bg4);vertical-align:0}
+.al-key i.n{background:var(--accent)} .al-key i.w{background:color-mix(in srgb,var(--accent) 45%,var(--bg2))}
+.al-ef .al-lim .fs-card{margin:0 0 14px}
+.al-ef .al-lim-tap{cursor:pointer}
+.al-ef .al-v{flex:1 1 0;min-width:0;text-align:right;font-size:14px;font-weight:500;color:var(--text);padding:10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-ef .al-lim-tap{cursor:pointer}
+.al-ef .fs-feed{background:var(--bg3)!important;box-shadow:none!important;border-radius:14px}
+.al-ef .al-lock{width:30px;height:30px;border-radius:50%;background:transparent;box-shadow:none;color:var(--text4)}
+.al-ef .al-lock.on{background:var(--accent-bg);color:var(--accent-t)}
+.al-ef .al-in{border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 0!important;width:84px!important;font-size:14px!important;font-weight:500!important;color:var(--text)}
+.al-ef .al-in.al-low{color:var(--red-t)!important}
+.al-ef .al-row.al-get .al-in{color:var(--green-t)!important}
+#al-bar{border-top:1px solid var(--border)!important;padding:18px 18px 0!important} #dlg-overlay .dlg:has(#alloc-summary) #dlg-footer{border-top:0!important;box-shadow:none!important} /* his Dec 8 'line sa top part nalang ng limit': the divider sits above the Limit; line->pill = 18, key->buttons = 18 */ /* his Dec 8 'ipit yung line divider': last line to the divider = divider to the buttons (18px) */ /* lines up with the Apply / Close buttons */
+#dlg-footer:has(#alloc-saved){position:relative}
+#dlg-overlay .dlg:has(#alloc-summary) > .dlg-header{display:none} /* PSS #716: Close is at the bottom, so no X. His Dec 8 'parang putol yung taas': the empty heading strip cut the rows off 60px below the edge; now the scroll window starts 21px from the top edge (scroll margin rule) */
+#dlg-overlay .dlg:has(#alloc-summary) > .dlg-body{margin-top:21px}
 .al-other{margin-top:14px}.al-other > summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:0}
 .al-other > summary::-webkit-details-marker{display:none}
 .wl-chk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--text4);background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
@@ -6131,6 +6225,7 @@ function npClose() {
   _npExpr = '';
   _npCallback = null;
   npRender();
+  if (window._npOnClose) { const f = window._npOnClose; window._npOnClose = null; try { f(); } catch (e) {} } // a screen can undo its own keypad layout
 }
 
 function npRender() {
@@ -7600,7 +7695,7 @@ const UX_DRIVE_SNAPSHOT_LIMIT = 20;     // count — max snapshots shown in Driv
 const UX_RECON_HISTORY_LIMIT = 50;      // count — max reconciliation records kept
 
 // ── APP VERSION ──
-const APP_BUILD = '4'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
+const APP_BUILD = '5'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
 const APP_VERSION = '1.2.20'; // his Dec 4: 'dapat 1.2.20.0 kase andami nang ginawa'. // his call Oct 31: a major change gets a new number. Earlier: his call (Sep 2026): the build count stops at v-150; plain version numbers from here (1.2.0, 1.2.1 ...)
 const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after the October ships (v1.2.6, v1.2.7)
 // ── PERSONAL STRUCTURE SET #23 ── English-only UI. All user-facing strings (labels, buttons,
@@ -7608,6 +7703,11 @@ const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after
 // developer code comments, never in anything the user sees in the app.
 const APP_CHANGELOG = [
   // PSS #162 (his Dec 2): 1.2.19 is grouped by build, newest first: '1.2.19.N' = the ship with cache -N. A new ship adds its own entry on top.
+  { ver: '1.2.20.5', date: 'Dec 8, 2026', changes: [
+    '✨ Auto-allocate cleaned up: same look as a transaction\'s details, Limit as a small pill in the bottom bar (it stays a pill while you change it), Apply and Close side by side, and the bar splits Needs and Wants', // PSS #169
+    '📊 Auto-allocate rows look like Planning rows: spent and usual on one line, a bar of spent vs plan, and Locked / Unlocked under the amount; one-line warning, How it works folds away', // PSS #169
+    '🔤 Popup titles show hyphens normally (Auto-allocate)', // PSS #214
+  ] },
   { ver: '1.2.20.4', date: 'Dec 7, 2026', changes: [
     '⚙️ New Settings look: one profile card, groups by use (Money, Display, Sync and storage, Data, About and checks), values at a glance (flags, live rate, sync status, storage bar), no row lines', // PSS #320
     '📱 iPad landscape: the Recent list no longer covers the whole Dashboard', // PSS #157
@@ -27931,7 +28031,7 @@ function aiAllocateBudget(bgtId, results, totalLimit, skip, noBills) {
     if (wantsTotal > remaining) {
       const scale = remaining / wantsTotal;
       wants.forEach(r => { allocations[r.catId] = Math.round(r.predicted * scale); });
-      warning = `Your usual spending is more than this limit, so the wants were trimmed to about ${(scale*100).toFixed(0)}% of what you usually spend to fit.`; // PLS #211
+      warning = `Wants trimmed to about ${(scale*100).toFixed(0)}% of usual to fit the limit.`; // PLS #211
     } else {
       wants.forEach(r => { allocations[r.catId] = r.predicted; });
     }
@@ -28014,44 +28114,47 @@ function openAiAllocate(bgtId) {
         if (window._alUsualC) delete window._alUsualC[k]; if (typeof window._alWarn === 'function') { const i = document.querySelector(`.al-in[data-cat="${k}"]`); if (i) window._alWarn(i); }
         if (typeof window._alResum === 'function') window._alResum(); }; // PLS #348
       const _alSub = k => { const bl = _billOf(bgt.currency, k, _alKeys), u = Math.max(_wtsUsual(bgt.currency, k, _alKeys), bl), sp = _alSpent[k] || 0; /* PLS #347: usual never below the bill */
-        return [bl > 0 ? `<span class="al-bill">Bill ${fmt(bl, bgt.currency)}<button type="button" class="al-bill-x" aria-label="Not a bill" title="Not a bill" onclick="_alNotBill(event,'${k}')"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.6 4.6l4.8 4.8M9.4 4.6l-4.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span>` : '', u > 0 && Math.abs(u - bl) >= 1 ? `Usually ${fmt(u, bgt.currency)}` : (u > 0 || bl > 0 ? '' : 'No recent spending'), /* PLS #346: 'Bill' line; usual hidden when it is the same */ sp > 0 ? `${fmt(sp, bgt.currency)} so far` : ''].filter(Boolean).join('<br>'); }; // PSS #209: two short lines (was one line wrapping to 3)
+        return [bl > 0 ? `<span class="al-bill">Bill ${fmt(bl, bgt.currency)}<button type="button" class="al-bill-x" aria-label="Not a bill" title="Not a bill" onclick="_alNotBill(event,'${k}')"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.6 4.6l4.8 4.8M9.4 4.6l-4.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span>` : '', [sp > 0 ? `${fmt(sp, bgt.currency)} spent` : '', u > 0 && Math.abs(u - bl) >= 1 ? `usual ${fmt(u, bgt.currency)}` : (u > 0 || bl > 0 || sp > 0 ? '' : 'No recent spending') /* PLS #346: 'Bill' line; usual hidden when it is the same */].filter(Boolean).join(' · ').replace(/^usual/, 'Usual')].filter(Boolean).join('<br>'); }; // his Dec 8: one short line; spent sits under the amount and the bar shows spent vs plan // PSS #209: two short lines (was one line wrapping to 3)
       const _lockIco = on => _ico(on ? 'lock' : 'unlock', 16);
       const _alRow = r => {
         const allocated = allocations[r.catId] || 0, on = _locked0.has(r.catId);
         return `<div class="fs-row al-row" style="cursor:default">
           <span class="fs-dot" style="background:var(--bg4)">${r.icon}</span>
           <div style="flex:1;min-width:0"><div class="fs-t">${_esc(r.name)}</div>
-            <div class="fs-s al-sub" data-cat="${r.catId}">${_alSub(r.catId)}</div></div>
-          <button type="button" class="al-lock${on ? ' on' : ''}" data-cat="${r.catId}" aria-pressed="${on}" title="${on ? 'Locked: Top up to usual skips this' : 'Unlocked: Top up to usual may add to this'}" onclick="_allocToggleLock(this)">${_lockIco(on)}</button>
-          <input type="number" class="form-input alloc-input numpad-input al-in" data-cat="${r.catId}" value="${allocated}" inputmode="none">
+            <div class="fs-s al-sub" data-cat="${r.catId}">${_alSub(r.catId)}</div>
+            <div class="al-rbar" data-cat="${r.catId}"><i style="width:${allocated > 0 ? Math.min(100, (_alSpent[r.catId] || 0) / allocated * 100) : ((_alSpent[r.catId] || 0) > 0 ? 100 : 0)}%"></i></div></div>
+          <div class="al-amtcol"><input type="number" class="form-input alloc-input numpad-input al-in" data-cat="${r.catId}" value="${allocated}" inputmode="none">
+            <button type="button" class="al-lock${on ? ' on' : ''}" data-cat="${r.catId}" aria-pressed="${on}" title="${on ? 'Locked: Top up to usual skips this' : 'Unlocked: Top up to usual may add to this'}" onclick="_allocToggleLock(this)">${_lockIco(on)}<span>${_alLockWord(on)}</span></button></div>
         </div>`;
       };
       const _needs = allRows.filter(r => r.isNeed && !r._noData), _wants = allRows.filter(r => !r.isNeed && !r._noData), _other = allRows.filter(r => r._noData);
       const rows = `${_needs.length ? _fsSec(`Needs · ${_needs.length}`) + _fsFeed(_needs.map(_alRow).join('')) : ''}
         ${_wants.length ? _fsSec(`Wants · ${_wants.length}`) + _fsFeed(_wants.map(_alRow).join('')) : ''}
-        ${_other.length ? `<details class="al-other"${_other.some(r => (allocations[r.catId] || 0) > 0) ? ' open' : ''}><summary class="fs-card"><span>Other categories · ${_other.length}</span><span style="color:var(--text3);font-weight:500">no recent spending ›</span></summary>${_fsFeed(_other.map(_alRow).join(''))}</details>` : ''}`;
+        ${_other.length ? _fsSec(`Other categories · ${_other.length}`) + `<details class="al-other"${_other.some(r => (allocations[r.catId] || 0) > 0) ? ' open' : ''}><summary class="fs-card"><span>${_other.length} with no recent spending</span><svg class="al-chev" width="7" height="11" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M1.5 1.5L6 6.5L1.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${_fsFeed(_other.map(_alRow).join(''))}</details>` : ''}`;
 
       const totalAlloc = Object.values(allocations).reduce((s,v)=>s+v, 0);
       let effLimitAlloc = bgt.limit + (bgt.rollover ? (bgt.rolloverAmount||0) : 0); // PLS #205: let, the limit is editable in the bar
       const remaining = effLimitAlloc - totalAlloc;
 
       const _alHead = total => { const rem = effLimitAlloc - total, pct = effLimitAlloc > 0 ? total / effLimitAlloc * 100 : 0;
-        return _fsHead({ badge:_ico('sparkle', 28), badgeBg:'var(--accent-bg)', badgeCol:'var(--accent-t)', ring:[Math.min(pct, 100), 0, pct > 100.05 ? 'var(--red)' : 'var(--accent)'],
-          title:'Auto-allocate' /* PSS #167 */, sub:`${_esc(bgt.location)} budget`, /* PSS #280: the limit has its own row now */
+        // PSS #169 (his Dec 8 'ampanget, hindi consistent sa forms' + his transaction details screenshot 'yan ang sundan mo'):
+        // same look as a transaction's details -- icon in a soft circle (no ring), centred title and hero, Limit / Based on as
+        // details rows, plain amounts, and Apply / Close side by side like Edit / Archive.
+        return _fsHead({ badge:_ico('sparkle', 28), badgeBg:'var(--accent-bg)', badgeCol:'var(--accent-t)', ring:null,
+          title:'Auto-allocate' /* PSS #167 */, sub:`${_esc(bgt.location)} budget`,
           hero:fmt(Math.abs(rem), bgt.currency), heroCol:rem < -0.005 ? 'var(--red-t)' : 'var(--green-t)',
-          heroLbl:`${rem < -0.005 ? 'over the limit' : 'buffer left'} · ${fmt(total, bgt.currency)} allocated (${pct.toFixed(0)}%)`,
-          pill:['From your last 3–6 months','var(--bg4)','var(--text3)'] }) + (window._alActsHTML ? window._alActsHTML(total) : ''); }; // PSS #169
-      openDlg('',
-        `<div class="fs">
+          heroLbl:rem < -0.005 ? 'over the limit' : 'left to plan' /* his Dec 8 'TMI at magulo': planned and limit are in the bar and the Limit row */ }) + (window._alActsHTML ? window._alActsHTML(total) : ''); };
+      window._ft48 = true; openDlg('',
+        `<div class="fs al-ef">
         <div id="alloc-summary">${_alHead(totalAlloc)}</div>
         <div id="al-lim" class="fs-card al-lim"></div>
         ${warning ? `<div class="fs-card" style="padding:10px 14px;font-size:11px;color:var(--amber-t);background:var(--amber-bg);display:flex;gap:8px;align-items:flex-start"><span style="flex-shrink:0;margin-top:1px">${_ico('alert',14)}</span><span>${warning}</span></div>` : ''}
         ${rows}
-        <div class="set-foot" style="text-align:center;margin-top:12px">Needs are filled first; wants share the rest. Top up to usual adds up to the biggest of usual, bill, or already spent this month. Changing an amount changes only that row and locks it; the difference goes to or comes from what is left. Top up to usual skips locked rows. Changing the limit moves no row.</div>
+        <details class="al-how"><summary class="fs-card"><span>How it works</span><svg class="al-chev" width="7" height="11" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M1.5 1.5L6 6.5L1.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><ul class="al-howl"><li><b>Limit</b> is your fixed capacity for the month. Each row takes a share of it.</li><li><b>Starting point:</b> what you usually spend, from your last 3–6 months.</li><li><b>Priority:</b> Needs are filled first. Wants share what remains.</li><li><b>Change a row:</b> only that row moves and it locks. The difference comes from or goes back to Left to plan.</li><li><b>Top up to usual:</b> fills each unlocked row up to the highest of its usual, its bill, or what is already spent this month.</li><li><b>Lock:</b> Top up to usual skips locked rows. Tap the lock to open it again.</li><li><b>Change the limit:</b> rows stay as they are; only Left to plan changes.</li></ul></details>
         </div>`,
-        `<span id="alloc-saved" style="font-size:10px;color:var(--green-t);opacity:0;transition:opacity var(--transition);margin-right:auto;align-self:center"></span>
-         <button class="btn btn-ghost btn-sm" onclick="closeDlg()">Close</button>
-         <button class="btn btn-primary btn-sm" onclick="confirmAiAllocate('${bgtId}')">Apply</button>`
+        `<span id="alloc-saved" style="font-size:10px;color:var(--green-t);opacity:0;transition:opacity var(--transition);position:absolute;right:20px;top:4px"></span>
+         <button class="btn btn-primary btn-sm" onclick="confirmAiAllocate('${bgtId}')">Apply</button>
+         <button class="btn btn-ghost btn-sm" onclick="closeDlg()">Close</button>`
       );
 
       // Wire live update of summary as user edits inputs
@@ -28113,8 +28216,17 @@ function openAiAllocate(bgtId) {
           const state = over ? `${fmt(-left, _cur)} over` : (Math.abs(left) < 0.005 ? 'Fully planned' : `${fmt(left, _cur)} left`);
           const raiseTo = Math.ceil((total - _roll) * 100) / 100;
           el.className = 'al-bar' + (over ? ' over' : '');
-          el.innerHTML = `<div class="al-bar-top"><span>${fmt(total, _cur)} of ${fmt(_effLim, _cur)} planned</span><b class="al-bar-state">${state}</b></div>
-            <div class="al-bar-track"><div class="al-bar-fill" style="width:${pct}%"></div></div>
+          document.querySelectorAll('.al-rbar').forEach(b => { const i = document.querySelector(`.al-in[data-cat="${b.dataset.cat}"]`), v = i ? _num(i) : 0, sp = (window._alSpent || {})[b.dataset.cat] || 0;
+            const w = v > 0 ? Math.min(100, sp / v * 100) : (sp > 0 ? 100 : 0); b.firstElementChild.style.width = w + '%'; b.classList.toggle('full', sp > v + 0.005); });
+          const _limNode = document.getElementById('al-lim');
+          el.innerHTML = `<div class="al-bar-top"><span id="al-lim-slot"></span><b class="al-bar-state">${state}</b></div>
+            ${(() => { // his Dec 8 'dagdagan ng aesthetic value': the bar shows Needs and Wants apart, like a storage bar
+              const nd = {}; (window._pendingAllocations?.results || []).forEach(r => { nd[r.catId] = !!r.isNeed && !r._noData; });
+              let n = 0, w = 0; _inputs().forEach(i => { const v = _num(i); if (nd[i.dataset.cat]) n += v; else w += v; });
+              const base = Math.max(_effLim, n + w) || 1, np = n / base * 100, wp = w / base * 100;
+              return over ? `<div class="al-bar-track"><div class="al-bar-fill" style="width:${pct}%"></div></div>`
+                : `<div class="al-seg"><i class="n" style="width:${np}%"></i><i class="w" style="width:${wp}%"></i></div>
+                   <div class="al-key"><span><i class="n"></i>Needs ${fmt(n, _cur)}</span><span><i class="w"></i>Wants ${fmt(w, _cur)}</span><span class="al-key-tot">${fmt(total, _cur)} planned</span></div>`; })()}
             <div class="al-bar-row">${el.dataset.editing === '1'
               ? `<span class="al-bar-lim">Limit <input type="number" class="form-input numpad-input al-bar-in" id="al-bar-in" value="${bgt.limit}" inputmode="none"> <button type="button" class="al-bar-link" onclick="window._alSaveLimit()">Done</button></span>`
               : _limBtnHtml()}
@@ -28122,6 +28234,7 @@ function openAiAllocate(bgtId) {
             ${over ? `<div class="al-bar-note">${warn
               ? `You are ${fmt(-left, _cur)} over. Lower a row or raise the limit to finish, or discard to keep your last plan that fit.<div class="al-bar-acts"><button type="button" class="btn btn-ghost btn-sm" onclick="window._alDiscard()">Discard changes</button><button type="button" class="btn btn-ghost btn-sm" onclick="window._alKeep()">Cancel</button></div>`
               : 'Not saved while over the limit'}</div>` : ''}`;
+          if (_limNode) document.getElementById('al-lim-slot')?.appendChild(_limNode); // his Dec 8: the Limit pill sits in the bottom bar, beside what is left
         }
         window._alKeep = () => _alBar(false);
         // PSS #280 (his 'pag nagchange limit ... after editing mejo panget', Nov 17): the limit is edited in its own row at the
@@ -28129,15 +28242,23 @@ function openAiAllocate(bgtId) {
         const _alLimRow = (editing) => { const el = document.getElementById('al-lim'); if (!el) return;
           el.classList.toggle('editing', !!editing);
           el.innerHTML = editing
-            ? `<div class="al-lim-top"><span>New limit</span><input type="number" class="form-input numpad-input al-lim-in" id="al-lim-in" value="${bgt.limit}" inputmode="none"></div><div class="al-lim-prev" id="al-lim-prev"></div>`
-            : `<div class="al-lim-top"><span>Limit</span><b>${fmt(bgt.limit, _cur)}</b><button type="button" class="al-lim-btn" onclick="window._alEditLimit()">Edit</button></div>`;
+            ? `<span class="al-limpill on">Limit <b class="al-lim-sym">${_esc(sym(_cur))}</b><input type="number" class="form-input numpad-input al-lim-in" id="al-lim-in" value="${bgt.limit}" inputmode="none" aria-label="New limit"></span><div class="al-lim-prev" id="al-lim-prev"></div>` /* his Dec 8 'anlaki ng box, pill lang sya': stays the same pill while you type */
+            : `<button type="button" class="al-limpill" onclick="event.stopPropagation();setTimeout(window._alEditLimit)" aria-label="Change limit">Limit <b>${fmt(bgt.limit, _cur)}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`; // PSS #280 (his Dec 8 'limit mejo malaki'): a small pill under the amount, tap to change it
           if (editing) { const i = document.getElementById('al-lim-in'), pv = () => { const v = parseFloat(i.value) || 0, l = v + _roll - _projected();
-              document.getElementById('al-lim-prev').innerHTML = `Planned ${fmt(_projected(), _cur)} · <b style="color:${_tc(l < -0.005 ? 'var(--red-t)' : 'var(--green-t)')}">${l < -0.005 ? fmt(-l, _cur) + ' over' : fmt(l, _cur) + ' left'}</b>`; };
+              i.style.width = Math.max(3, String(i.value || '').length + 0.5) + 'ch'; // the pill grows with the number
+              const st = document.querySelector('#al-bar .al-bar-state'); if (st) { st.textContent = l < -0.005 ? fmt(-l, _cur) + ' over' : fmt(l, _cur) + ' left'; st.style.color = _tc(l < -0.005 ? 'var(--red-t)' : 'var(--green-t)'); } };
             i.addEventListener('input', pv); pv(); } };
-        window._alEditLimit = () => { _alLimRow(true); document.getElementById('al-lim')?.scrollIntoView({ block:'start' });
+        window._alEditLimit = () => { _alLimRow(true);
           const i = document.getElementById('al-lim-in');
           // the app's calculator keypad; its Done applies the new limit straight away (PLS #205)
-          if (i && typeof npOpen === 'function') npOpen(i, v => window._alSetLimit(v)); else if (i) i.focus(); };
+          if (i && typeof npOpen === 'function') { npOpen(i, v => window._alSetLimit(v));
+            // his Dec 8: the Limit pill lives in the bottom bar; on a phone the keypad covers it, so the popup slides up until the bar sits just above the keypad
+            const pad = document.getElementById('tb-numpad'), dlg = document.querySelector('#dlg-overlay .dlg:has(#alloc-summary)'), bar = document.getElementById('al-bar');
+            if (pad && dlg && bar && !pad.classList.contains('np-side')) { const lift = Math.max(0, bar.getBoundingClientRect().bottom + 10 - (window.innerHeight - pad.offsetHeight));
+              if (lift > 0) { dlg.style.transition = 'transform .22s'; dlg.style.transform = `translateY(${-lift}px)`;
+                window._npOnClose = () => { dlg.style.transform = ''; if (document.getElementById('al-lim')?.classList.contains('editing')) _alLimRow(false); }; } }
+            else window._npOnClose = () => { if (document.getElementById('al-lim')?.classList.contains('editing')) _alLimRow(false); };
+          } else if (i) i.focus(); };
         window._alSetLimit = (v) => {
           if (!(v > 0)) { showToast('Enter a valid limit'); return; }
           bgt.limit = roundMoney(Number(v), bgt.currency);
@@ -28191,7 +28312,7 @@ function openAiAllocate(bgtId) {
         window._alSpread = () => { _spreadClear(); const plan = _spreadPlan(); if (!plan.length) { showToast('Every unlocked row already covers its usual, bill and what is spent'); return; }
           plan.forEach(o => { o.i.value = _num(o.i) + o.add; }); _pending = false; _summary(); _autosave(); document.querySelectorAll('.al-in').forEach(_alWarn);
           plan.forEach(o => { const row = o.i.closest('.al-row'); row.classList.add('al-get');
-            const t = document.createElement('div'); t.className = 'al-spr'; t.textContent = (o.add > 0 ? '+' : '−') + fmt(Math.abs(o.add), _cur); o.i.parentElement.querySelector('.fs-t').parentElement.appendChild(t);
+            const t = document.createElement('div'); t.className = 'al-spr'; t.textContent = (o.add > 0 ? '+' : '−') + fmt(Math.abs(o.add), _cur); row.querySelector('.fs-t').parentElement.appendChild(t); // Dec 8: the input now sits in .al-amtcol, so find the name from the row
             const det = row.closest('details'); if (det) det.open = true; });
           const _lf = _effLim - _inputs().reduce((n, i) => n + _num(i), 0); showToast(`Topped up ${plan.length} row${plan.length > 1 ? 's' : ''}${_lf >= 1 ? ` · ${fmt(_lf, _cur)} left` : ''}`); }; // PSS #281: short, fits a phone
         window._alSpreadClear = _spreadClear;
@@ -28297,8 +28418,9 @@ function _allocZeros() { return [...document.querySelectorAll('.alloc-input')].f
 function _allocPaintLock(btn, on) {
   btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
   btn.title = on ? 'Locked: Top up to usual skips this' : 'Unlocked: Top up to usual may add to this';
-  btn.innerHTML = _ico(on ? 'lock' : 'unlock', 16);
+  btn.innerHTML = _ico(on ? 'lock' : 'unlock', 16) + `<span>${_alLockWord(on)}</span>`;
 }
+function _alLockWord(on) { return on ? 'Locked' : 'Unlocked'; } // his Dec 8: state words, not 'Lock' (an action) beside 'Locked' (a state)
 function _allocToggleLock(btn) {
   const set = window._allocLocks; if (!set) return;
   const cat = btn.dataset.cat, on = !set.has(cat);
