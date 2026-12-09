@@ -124,6 +124,8 @@ function _tc(c) { return typeof c === 'string' ? c.replace(/var\(--(green|red|am
 //     PLS #202 (Dec 2): Burn rate = this month's spending ÷ days so far; safe limit = what came in this month ÷ days in
 //       the month; the pill compares with the same days of last month (PLS #248). Bubbles = getMonthTotals spending by
 //       main category (top 4 + Other) as a share of what came in, or of what went out when more went out.
+//       Dec 9: an (i) beside the title explains both numbers with his live figures (no formula lines on the card);
+//       no pay yet this month = gauge rests in grey, needle at 0, 'Gauge starts when your first pay this month comes in'.
 //     PLS #151 (Dec 5 bug check): a remittance's dated rate follows it: Archive takes it out of the rate history, Restore
 //       puts it back, Edit moves it; if the current rate was that rate it goes back to the latest rate left (was: a deleted
 //       remittance kept re-valuing every kina balance).
@@ -139,15 +141,16 @@ function _tc(c) { return typeof c === 'string' ? c.replace(/var\(--(green|red|am
 //       Locked / Unlocked (state words, his pick A) 10px 2px under it, no lines between rows (his pick A). Warning one line;
 //       Other categories = section label + 'N with no recent spending ›'; How it works folds away (bullet list, his pick).
 //     PLS #186 (his Dec 5): Insights "Left to spend" adds this month's rollover, same as Dashboard and Planning.
-//     PLS #184 (his Dec 7): Insights "Can go to savings / Short at this pace" holds month-end spending against month-end
-//       income: pays still due this month (from the pay rhythm in the entries) count, a pay already logged near that date
+//     PLS #184 (his Dec 8): the Insights savings tile shows what is REALLY kept now (income so far minus spent so far,
+//       'Kept so far'); the month-end estimate is only the line under it and the 'move what's left' action. (his Dec 7):
+//       the month-end estimate holds month-end spending against month-end income: pays still due this month (from the pay rhythm in the entries) count, a pay already logged near that date
 //       is not counted twice, and the tile says which pays it counted. An empty jar shows no fill. Pay rhythm (his Dec 7:
 //       fortnightly vs every 15 days): same weekday each time = every N days (weekly, fortnightly, 4-weekly); same days of
 //       the month = those days (15th and 30th, 10th and 25th, monthly), clamped to short months; one rule for Next pay,
 //       Can go to savings, money until the next pay and the trip set-aside (_insPayPlan / _insPayDue). Late pay (his Dec 7):
 //       a pay up to half a cycle late still counts for its payday and the next paydays stay on schedule; a payday with no
 //       pay yet stays expected for half a cycle, shown as late ("Pay due Dec 16 is not in yet"), then counts as missed.
-//     PLS #354 Money precision: amounts in the currency's own places (2, crypto 8) and shown with centavos; rates full
+//     PLS #354 Money precision: amounts in the currency's own places (2, crypto 8, dinars 3, yen/won and other no-coin currencies 0 since Dec 9) and shown with centavos; rates full
 //       precision, never rounded.
 //       (Dec 1) The keypad keeps each box in its own account's places: Transfer received/fee, Remittance, Bank reconciliation. (was old #110, old #122, old #377, old #383, old #541, old #543, old #601)
 //       (his Dec 1) A whole amount in a money box shows its centavos too (Fee 15.00, share 27.00); Plan buckets boxes
@@ -1305,6 +1308,21 @@ option{background:var(--bg3);color:var(--text)}
    phone -- and a row that has an odd card left over lets that last card span the full width instead of leaving
    a hole. Inside every card the footer link is pinned to the bottom, so cards in one row end on the same line. */
 /* PSS #161: rows of 2 or 3 only (see _ovSplit). 6 columns so a card spans 3 (two per row) or 2 (three per row). */
+.pl-pane{padding:4px 2px 0}
+.wl-asof{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 2px;scrollbar-width:none}.wl-asof::-webkit-scrollbar{display:none}
+.wl-d{flex:none;border:0;font-family:inherit;font-size:11px;font-weight:500;padding:6px 12px;border-radius:var(--r-full);background:var(--bg3);color:var(--text2);cursor:pointer;white-space:nowrap}
+.wl-d.on{background:var(--accent);color:#fff}
+.cl-bar{height:4px;border-radius:var(--r-full);background:var(--bg4);margin:0 14px 8px;overflow:hidden}.cl-bar i{display:block;height:100%;background:var(--green);border-radius:var(--r-full)}
+.ps-lock{display:inline-flex;vertical-align:-1px;margin-left:3px;opacity:.7}
+.vx-trip{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);padding:2px 2px 12px}
+.nb-card{background:var(--bg2);border-radius:var(--r-md);padding:14px 14px 10px;font-variant-numeric:normal}.nb-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:12px;color:var(--text2)}.nb-r+.nb-r{border-top:1px dashed var(--border)}.nb-r span{display:flex;flex-direction:column}.nb-r small{font-size:10px;color:var(--text3);margin-top:1px}.nb-r b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}.nb-r.nb-t{border-top:1px solid var(--border)!important;padding-top:10px}.nb-r.nb-t span,.nb-r.nb-t b{font-weight:600;color:var(--text)}
+.nb-pill{font-size:10px;font-weight:600;padding:3px 8px;border-radius:var(--r-full)}.nb-pill.ok{color:var(--green-t);background:color-mix(in srgb,var(--green) 14%,transparent)}.nb-pill.gap{color:#b45309;background:color-mix(in srgb,#f59e0b 16%,transparent)}.wl-d.ye:not(.on){box-shadow:inset 0 0 0 1px var(--accent)}
+.ka-yr .ka{flex:1;min-height:190px}.ka-yr .ka>div{min-height:0}.ka-yr .ka .up,.ka-yr .ka .dn{min-height:0}
+.pl-h{font-size:10px;font-weight:600;color:var(--text3);margin:14px 0 2px;text-transform:none}
+.pl-r,.pl-t,.pl-n{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0}
+.pl-r span{color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pl-r b{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-t{border-top:1px solid var(--border);font-weight:600} .pl-t b,.pl-n b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-n{border-top:1px solid var(--border2,var(--border));border-bottom:3px double var(--border2,var(--border));margin-top:10px;font-size:13px;font-weight:600}
 .ov-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:stretch;margin-bottom:10px}
 .ov-grid>.ov-d2{grid-column:span 2}.ov-grid>.ov-d3{grid-column:span 3}.ov-grid>.ov-d6{grid-column:span 6}
 @media(min-width:641px) and (max-width:900px){.ov-grid>.ov-t2{grid-column:span 2}.ov-grid>.ov-t3{grid-column:span 3}.ov-grid>.ov-t6{grid-column:span 6}}
@@ -3486,6 +3504,7 @@ var _gdriveTokenExpiry = 0; // Unix timestamp ms when token expires
 // ── Token persistence helpers ──
 const GDRIVE_TOKEN_KEY = 'tb_gdrive_token';
 function saveDriveToken(token, expiresInSec) {
+  window._reloginAsked = false; // his Dec 9: the next time it expires, ask again
   _gdriveAccessToken = token; if (typeof _syncNeedsTap !== 'undefined') _syncNeedsTap = false; // PLS #216: signed in again, the reminder row is no longer needed
   _gdriveTokenExpiry = Date.now() + (expiresInSec || 3600) * 1000 - 30000; // -30s buffer
   try {
@@ -3643,7 +3662,7 @@ const _escJs = s => _esc(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\
 // compounding errors while still matching how accounting systems (QuickBooks/Xero) store cash.
 const CRYPTO_CURRENCIES = new Set(['USDT','USDC','BTC','ETH','BNB','SOL','XRP','ADA','DOGE','DAI','BUSD','TUSD','DOT','MATIC','LTC','TRX','AVAX','SHIB','TON','USDP','BFUSD','USD1','FDUSD']);
 function isCryptoCurrency(code) { return CRYPTO_CURRENCIES.has((code||'').toUpperCase()); }
-function currencyDecimals(code) { return isCryptoCurrency(code) ? 8 : (typeof THREE_DEC_CURR !== 'undefined' && THREE_DEC_CURR.has(code)) ? 3 : 2; } // PSS #213: dinars keep their fils
+function currencyDecimals(code) { return isCryptoCurrency(code) ? 8 : (typeof THREE_DEC_CURR !== 'undefined' && THREE_DEC_CURR.has(code)) ? 3 : (typeof ZERO_DEC_CURR !== 'undefined' && ZERO_DEC_CURR.has(code)) ? 0 : 2; } // PSS #213: dinars keep their fils; PLS #354 (Dec 9): yen, won and other no-coin currencies save whole
 // Round a money amount to its currency's natural precision. Strips FP noise (1.1999...→1.2)
 // without touching rates or intermediate computations.
 function roundMoney(amt, code) {
@@ -3662,7 +3681,9 @@ function roundMoney(amt, code) {
 // passes sign so a negative shows "-" plus red, e.g. fmt(bal, cur, bal<0) keeps positives unsigned.
 // Values that are always an outflow (expenses, category spend, bills) stay red with no minus.
 // -- PSS #212 -- Currencies with no coins below 1 (ISO 4217 minor unit 0) show whole numbers: ¥1,500 and
-// ₩25,000, not ¥1,500.00. Display only: amounts are still stored and added exactly as typed.
+// ₩25,000, not ¥1,500.00. PLS #354 (Dec 9, his go): new and edited amounts in these currencies are SAVED whole too
+// (keypad, typed boxes, converted received, split shares), so rows add up to the balance. Older saved yen cents are
+// rounded once on open by _centsSync, the same way every other amount is kept to its currency's places.
 const ZERO_DEC_CURR = new Set(['JPY','KRW','VND','CLP','ISK','PYG','UGX','XAF','XOF','KMF','RWF','BIF','DJF','GNF','VUV','XPF']);
 // PSS #213: currencies with 3 places (1 dinar = 1,000 fils) show all three: KD 1.250, not KD 1.25
 const THREE_DEC_CURR = new Set(['BHD','IQD','JOD','KWD','LYD','OMR','TND']);
@@ -4062,7 +4083,7 @@ function recordFxSnapshot(currency, rate, date, source, time) {
     const entry = { date, rate, source: source || 'manual' };
     if (time) entry.time = time;
     db.fxHistory[currency].push(entry);
-    if (db.fxHistory[currency].length > 500) db.fxHistory[currency] = db.fxHistory[currency].slice(-500);
+    if (db.fxHistory[currency].length > 5000) db.fxHistory[currency] = db.fxHistory[currency].slice(-5000); // Dec 9: 500 could drop the rates old years are read at
   }
 }
 
@@ -4771,7 +4792,8 @@ function _nwOwedAsOf(dateStr) {
   for (const dir of ['lent', 'borrowed']) for (const l of (db.loans[dir] || [])) {
     if (dateStr && (l.date || '') > dateStr) continue;
     let rem = l.settled ? 0 : (l.remaining != null ? Number(l.remaining) : Number(l.amount) || 0);
-    if (dateStr) rem += getLoanPayments(l.id).filter(p => (p.date || '') > dateStr).reduce((t, p) => t + loanPaymentContribution(p, l), 0);
+    if (dateStr) { const ps = getLoanPayments(l.id); rem += ps.filter(p => (p.date || '') > dateStr).reduce((t, p) => t + loanPaymentContribution(p, l), 0);
+      rem = Math.min(rem, (Number(l.amount) || 0) - ps.filter(p => (p.date || '') <= dateStr).reduce((t, p) => t + loanPaymentContribution(p, l), 0)); } // Dec 9 check: a loan paid back with extra (overpaid) showed too much still owed between its payments
     rem = Math.min(Math.max(0, rem), Number(l.amount) || 0);
     if (rem <= 0.005) continue;
     const v = loanHomeValue(Object.assign({}, l, { remaining: rem }));
@@ -4799,7 +4821,7 @@ function _nwAsOfFn() {
   const rest = getNetWorth().net - _nwAcctsAsOf(null) - _nwOwedAsOf(null);
   return dateStr => _nwAcctsAsOf(dateStr) + _nwOwedAsOf(dateStr) + rest;
 }
-function loanHomeValue(loan) {
+function loanHomeValue(loan, snap) { // snap = closing rates of a past date (Balance Sheet as of)
   const home = _homeBase();
   const remain = (loan.remaining != null) ? loan.remaining : loan.amount;
   // ── PERSONAL LOGIC SET #95 ── Cross-currency loans are valued at COST BASIS — what actually
@@ -4808,9 +4830,9 @@ function loanHomeValue(loan) {
   if (loan.agreedRate && loan.loanedAmount != null && loan.amount > 0) {
     const lc = loan.loanedCurrency || home;
     const ratio = Math.max(0, remain / loan.amount);
-    return toPhp(loan.loanedAmount * ratio, lc);
+    return toPhp(loan.loanedAmount * ratio, lc, snap);
   }
-  return toPhp(remain, loan.currency);
+  return toPhp(remain, loan.currency, snap);
 }
 
 // -- PLS #136 boundary -- DELIBERATELY LIVE, same reason as getAcctBalance: assets are marked
@@ -4901,6 +4923,222 @@ function getNetWorth() {
   }
   return { assets, liabs, net: assets - liabs, assetRows, liabRows };
 }
+
+// his Dec 9 (year-end close, #2 balance sheet): the same balance sheet on a past day. Accounts and what is owed as
+// they stood at the end of that day, valued at the CLOSING RATE = the last rate snapshot on or before it (IAS 21), so a
+// closed date never moves when rates change later. Loans keep their cost basis (PLS #95), split bills their own rate
+// (PLS #257). Investments held then count at the value they had on that day (valueHistory below).
+// Future-proof (his Dec 9): an investment keeps a dated list of its values, so a past balance sheet can use the value
+// it had then. One entry per day (the last change that day wins). Older entries before this list existed fall back.
+function _invLogValue(inv) { if (!inv) return; const d = today(), h = Array.isArray(inv.valueHistory) ? inv.valueHistory : (inv.valueHistory = []);
+  const v = Number(inv.currentValue ?? inv.amount) || 0, last = h[h.length - 1]; if (last && last.date === d) last.value = v; else h.push({ date: d, value: v }); }
+function _invCapital(inv) { return (db.transactions || []).filter(t => t.isInvestmentFund && !t.archived && t.investmentId === inv.id && (t.date || '') > (inv.date || '')); } // top-ups after the first buy
+function _invSeed(inv) { // the first change keeps the value it had until then, dated when it was last set or last topped up
+  if (!inv || (Array.isArray(inv.valueHistory) && inv.valueHistory.length)) return; const d = [inv.lastUpdated || inv.date || today(), ..._invCapital(inv).map(t => t.date)].reduce((a, b) => a > b ? a : b);
+  inv.valueHistory = [{ date: d < today() ? d : today(), value: Number(inv.currentValue ?? inv.amount) || 0 }]; }
+function _invValueOn(inv, dateStr) { const h = (Array.isArray(inv.valueHistory) ? inv.valueHistory : []).filter(x => x && x.date <= dateStr);
+  if (h.length) return Number(h.reduce((a, b) => a.date >= b.date ? a : b).value) || 0;
+  // no value saved for that day yet: today's figure less the capital added after it (his Dec 9 #3 check found the
+  // monthly coop top-ups counted in every earlier month end, ₱1,200 a month)
+  const all = Array.isArray(inv.valueHistory) ? inv.valueHistory.filter(x => x && x.date) : [], h0 = all.length ? all.reduce((a, b) => a.date <= b.date ? a : b) : null;
+  const later = _invCapital(inv).filter(t => t.date > dateStr && (!h0 || t.date <= h0.date))
+    .reduce((s, t) => s + (t.currency === inv.currency ? Number(t.amount) || 0 : fromPhp(txAmtIn(Number(t.amount) || 0, t, _homeBase()), inv.currency, t.fxSnapshot)), 0);
+  return Math.max(0, (h0 ? Number(h0.value) || 0 : inv.status === 'sold' ? Number(inv.amount) || 0 : Number(inv.currentValue ?? inv.amount) || 0) - later); }
+// his Dec 9: the day an archived account left the totals (local date of archivedAt). Older archives with no date count as
+// leaving today, so past month ends keep them and the Today card shows them as 'Archived with money'.
+function _acctOutDate(a) { if (!a || !a.archived) return '9999-12-31'; const t = a.archivedAt && new Date(a.archivedAt); if (!t || isNaN(t)) return today();
+  const d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  // an archive day left over from an earlier archive (restored, then used again) is older than the account's own entries: not trusted
+  const last = (db.transactions || []).reduce((m, x) => !x.archived && x.date > m && (x.accountId === a.id || x.fromAccountId === a.id || x.toAccountId === a.id) ? x.date : m, '');
+  return last && d < last ? today() : d; }
+function getNetWorthAsOf(dateStr, rates) { // rates: value the holdings of dateStr at other rates (#3 rate change)
+  if ((!dateStr || dateStr >= today()) && !rates) return Object.assign(getNetWorth(), { snap: null });
+  if (!dateStr || dateStr > today()) dateStr = today();
+  const snap = rates ? Object.assign({}, rates) : buildFxSnapshot(dateStr, '23:59'), cv = (v, c) => toPhp(v, c, snap);
+  { const used = new Set([...(db.accounts || []).map(a => a.currency), ...(db.investments || []).map(i => i.currency), ...['lent','borrowed'].flatMap(k => (db.loans[k] || []).map(l => l.currency))]);
+    for (const c of used) if (c && c !== _homeBase() && !snap[c]) { const r = rates ? db.fxRates[c] : getSnapshotRate(c, dateStr, '23:59'); if (r) snap[c] = r; } }
+  const assetTypes = ['Savings','Checking','Cash','E-Wallet','Prepaid','Investment','Crypto Wallet','Other']; // PLS #251
+  let assets = 0, liabs = 0; const assetRows = [], liabRows = [], _ix = _balIndex();
+  const A = r => { assets += r.phpBal; assetRows.push(r); }, L = r => { liabs += r.phpBal; liabRows.push(r); };
+  for (const acct of db.accounts) {
+    let bal = getAcctBalance(acct.id, dateStr, _ix); if (Math.abs(bal) < 0.005) bal = 0; // PLS #174
+    if (acct.archived && (!bal || _acctOutDate(acct) <= dateStr)) continue; // an account archived later still counts on a day it held money; from its archive day it is out, like Today (Dec 9)
+    const php = cv(bal, acct.currency);
+    if (assetTypes.includes(acct.type) || acct.type === 'Credit Card') { // PLS #14
+      if (php > 0) A({ name: acct.name, type: acct.type, bal, currency: acct.currency, phpBal: php });
+      else if (php < 0) L({ name: acct.name, type: acct.type, bal: Math.abs(bal), currency: acct.currency, phpBal: Math.abs(php) }); } }
+  for (const inv of db.investments || []) { if (inv.archived || (inv.date || '') > dateStr) continue;
+    if (inv.status === 'sold' && (inv.soldDate || '') <= dateStr) continue;
+    const v = _invValueOn(inv, dateStr);
+    A({ name: inv.name, type: inv.type || 'Investment', bal: v, currency: inv.currency, phpBal: cv(v, inv.currency) }); }
+  for (const dir of ['lent', 'borrowed']) for (const l of (db.loans[dir] || [])) { if ((l.date || '') > dateStr) continue;
+    let rem = l.settled ? 0 : (l.remaining != null ? Number(l.remaining) : Number(l.amount) || 0);
+    { const ps = getLoanPayments(l.id); rem += ps.filter(p => (p.date || '') > dateStr).reduce((t, p) => t + loanPaymentContribution(p, l), 0);
+      rem = Math.min(rem, (Number(l.amount) || 0) - ps.filter(p => (p.date || '') <= dateStr).reduce((t, p) => t + loanPaymentContribution(p, l), 0)); } // Dec 9 check: overpaid loans
+    rem = Math.min(Math.max(0, rem), Number(l.amount) || 0); if (rem <= 0.005) continue;
+    const v = loanHomeValue(Object.assign({}, l, { remaining: rem }), snap);
+    (dir === 'lent' ? A : L)({ name: l.personName, type: dir === 'lent' ? 'Receivable' : 'Loan', bal: rem, currency: l.currency, phpBal: v }); }
+  const later = {}, al = _reimbAllocAll();
+  for (const e of db.transactions) if (!e.archived && (e.date || '') > dateStr && al.byPayment[e.id]) {
+    const person = e.batchPerson || e.reimbPerson || ((e.notes || '').match(/from ([^—]+?) —/)?.[1] || '').trim();
+    al.byPayment[e.id].forEach(r => { const k = r.billId + '|' + person; later[k] = (later[k] || 0) + (Number(r.amount) || 0); }); }
+  for (const tx of db.transactions) { if (tx.type !== 'shared' || tx.archived || tx.isFeeReimbursable || (tx.date || '') > dateStr) continue; // PSS #9
+    for (const p of (tx.persons || [])) { const paid = (tx.paidSoFar && typeof tx.paidSoFar === 'object') ? (Number(tx.paidSoFar[p.name]) || 0) : 0;
+      const open = tx.settled ? 0 : Math.max(0, (p.share || 0) - paid), rem = Math.min(p.share || 0, open + (later[tx.id + '|' + p.name] || 0));
+      if (rem >= 0.005) A({ name: p.name + ' (Reimb.)', type: 'Receivable', bal: rem, currency: tx.currency, phpBal: txAmtIn(rem, tx, _homeBase()) }); } }
+  return { assets, liabs, net: assets - liabs, assetRows, liabRows, snap };
+}
+function _wealthDates() { // Today, then every month end back to the first logged month
+  const ds = (db.transactions || []).filter(t => !t.archived && t.date).map(t => t.date); if (!ds.length) return [];
+  const first = ds.reduce((a, b) => a < b ? a : b), out = [], n = new Date();
+  for (let d = new Date(n.getFullYear(), n.getMonth(), 0), i = 0; ; d = new Date(d.getFullYear(), d.getMonth(), 0), i++) { const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (k < first.slice(0, 7) + '-01') break; if (i < 12 || k.endsWith('-12-31')) out.push(k); if (i > 600) break; }
+  return out;
+}
+// his Dec 9 (year-end close #3, reconciliation): why net worth moved between two dates, like a mass balance
+// (what came in minus what went out = change in what is stored). Start + net kept (the Net tab) + money moved
+// in or out from outside (not income or spending) + rate change (what you held at the start, re-valued at the
+// end rate) should land on the end figure. What is left is shown as Unexplained, so a gap in the records shows up.
+function _nwBridge(toD) {
+  const ds = _wealthDates(), end = toD || null, older = ds.filter(d => d < (end || today()));
+  const first = (db.transactions || []).filter(t => !t.archived && t.date).reduce((a, t) => !a || t.date < a ? t.date : a, null);
+  if (!first) return null;
+  const dOf = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  let from = end && end.endsWith('-12-31') ? (older.find(d => d.endsWith('-12-31')) || null) : (older[0] || null); // a year end compares with the year end before it
+  const opening = !from; if (opening) { const x = new Date(first + 'T12:00'); x.setDate(x.getDate() - 1); from = dOf(x); }
+  const A = getNetWorthAsOf(from), B = getNetWorthAsOf(end);
+  const rB = B.snap || Object.assign({}, db.fxRates), A2 = getNetWorthAsOf(from, rB), toKey = end || today();
+  let kept = 0; const _dc = db.displayCurrency; db.displayCurrency = null; // Net kept in the home currency like the rest of the sum
+  try { const s0 = new Date(from + 'T12:00'); s0.setDate(s0.getDate() + 1); // whole months after the start date
+  for (let x = new Date(s0.getFullYear(), s0.getMonth(), 1); dOf(x).slice(0, 7) <= toKey.slice(0, 7); x = new Date(x.getFullYear(), x.getMonth() + 1, 1)) { const t = getMonthTotals(dOf(x).slice(0, 7)); kept += (t.income || 0) - (t.expense || 0); } } finally { db.displayCurrency = _dc; }
+  let outside = 0; for (const t of db.transactions || []) { if (t.archived || !t.date || t.date <= from || t.date > toKey) continue;
+    const sg = t.type === 'external-in' ? 1 : t.type === 'external-out' ? -1 : t.type === 'correction' ? (t.direction === 'up' ? 1 : t.direction === 'down' ? -1 : 0) : 0;
+    if (sg) outside += sg * txAmtIn(Number(t.amount) || 0, t, _homeBase()); }
+  // money that came in or went out in a foreign currency during the period: valued at its own day's rate in Net kept,
+  // held at the end rate on the end date, so the difference is part of the rate change too
+  let flowFx = 0; { const ix = _balIndex();
+    for (const ac of db.accounts || []) { const c = ac.currency; if (!c || c === _homeBase()) continue; const rb = rB[c] || db.fxRates[c]; if (!rb) continue;
+      for (const t of ix.byAcct.get(ac.id) || []) { if (t.archived || !t.date || t.date <= from || t.date > toKey) continue;
+        const m = _getAcctBalance(ac.id, null, { byAcct: new Map([[ac.id, [t]]]), byId: ix.byId }) - (ac.initialBalance || 0); if (!m) continue;
+        const rt = (t.fxSnapshot && t.fxSnapshot[c]) || getSnapshotRate(c, t.date, t.time); flowFx += m * (rb - rt); } }
+    for (const t of db.transactions || []) { if (!t.isInvestmentFund || t.archived || !t.date || t.date <= from || t.date > toKey) continue; // capital put into a foreign investment
+      const inv = (db.investments || []).find(i => i.id === t.investmentId), c = inv && inv.currency; if (!c || c === _homeBase() || inv.archived) continue;
+      const rb = rB[c] || db.fxRates[c], rt = (t.fxSnapshot && t.fxSnapshot[c]) || getSnapshotRate(c, t.date, t.time), m = t.currency === c ? Number(t.amount) || 0 : txAmtIn(Number(t.amount) || 0, t, _homeBase()) / rt;
+      if (rb && rt) flowFx += m * (rb - rt); } }
+  // Dec 9 check: a split bill's share is carried at its bill's own rate (PLS #257). Paid back (or written off) on a later
+  // day, the same money counts at that day's rate, so the difference is a rate change too (JC's K200 left ₱30 untraced)
+  { const al = _reimbAllocAll(), bills = {}; for (const t of db.transactions || []) if (t.type === 'shared' && !t.archived) bills[t.id] = t;
+    for (const e of db.transactions || []) { if (e.archived || !e.date || e.date <= from || e.date > toKey || !al.byPayment[e.id]) continue;
+      for (const r of al.byPayment[e.id]) { const bl = bills[r.billId], c = bl && bl.currency; if (!c || c === _homeBase()) continue;
+        const rt = (e.fxSnapshot && e.fxSnapshot[c]) || getSnapshotRate(c, e.date, e.time), v = Number(r.amount) || 0; if (!rt || !v) continue;
+        flowFx += v * rt - txAmtIn(v, bl, _homeBase()); } } }
+  // Dec 9 check: a loan held in another currency (not at cost) is valued at the closing rate too; lent, borrowed or paid
+  // during the period, it moved at that day's rate, so the step to the end rate is a rate change (like the accounts above)
+  for (const dir of ['lent', 'borrowed']) for (const l of (db.loans[dir] || [])) {
+    const cb = !!(l.agreedRate && l.loanedAmount != null && l.amount > 0), vc = cb ? (l.loanedCurrency || _homeBase()) : l.currency; if (!vc || vc === _homeBase()) continue;
+    const rb = rB[vc] || db.fxRates[vc], sg = dir === 'lent' ? 1 : -1, k = cb ? l.loanedAmount / l.amount : 1; if (!rb) continue;
+    if (l.date && l.date > from && l.date <= toKey) { // made in the period: valued at the end rate, against the money that actually moved (an older loan with no saved cost)
+      const lt = (db.transactions || []).find(t => t.isLoanTx && !t.archived && t.loanId === l.id), r0 = getSnapshotRate(vc, l.date, l.time);
+      if (lt) flowFx += sg * ((Number(l.amount) || 0) * k * rb - txAmtIn(Number(lt.amount) || 0, lt, _homeBase())); else if (r0) flowFx += sg * (Number(l.amount) || 0) * k * (rb - r0); }
+    for (const p of getLoanPayments(l.id)) { if (!p.date || p.date <= from || p.date > toKey) continue; const rp = (p.fxSnapshot && p.fxSnapshot[vc]) || getSnapshotRate(vc, p.date, p.time); if (rp) flowFx -= sg * loanPaymentContribution(p, l) * k * (rb - rp); } }
+  // Dec 9 check: an investment's value update (and a sale away from its last value) moves net worth with no income or
+  // spending entry: its own row, like a gauge re-read (capital put in and the realized gain or loss are already counted)
+  let invMove = 0; const invNames = [];
+  { const H = _homeBase(), vAt = (inv, d, now) => now ? (inv.status === 'sold' ? 0 : Number(inv.currentValue ?? inv.amount) || 0)
+      : ((inv.date || '') > d || (inv.status === 'sold' && (inv.soldDate || '') <= d)) ? 0 : _invValueOn(inv, d);
+    for (const inv of db.investments || []) { if (inv.archived) continue; const c = inv.currency || H, RB = c === H ? 1 : (rB[c] || db.fxRates[c]); if (!RB) continue;
+      const rOf = t => c === H ? 1 : ((t.fxSnapshot && t.fxSnapshot[c]) || getSnapshotRate(c, t.date, t.time));
+      let cap = 0; for (const t of db.transactions || []) { if (!t.isInvestmentFund || t.archived || t.investmentId !== inv.id || !t.date || t.date <= from || t.date > toKey) continue;
+        const rt = rOf(t); cap += t.currency === c ? Number(t.amount) || 0 : rt ? txAmtIn(Number(t.amount) || 0, t, H) / rt : 0; }
+      let u = (vAt(inv, toKey, !end) - vAt(inv, from, false) - cap) * RB;
+      const st = inv.status === 'sold' && inv.soldDate > from && inv.soldDate <= toKey ? (db.transactions || []).find(t => t.isInvestmentReturn && !t.archived && t.investmentId === inv.id) : null;
+      if (st) u += ((Number(st.amount) || 0) - (Number(st.realizedGL) || 0)) * (rOf(st) || RB); // the capital part of the sale came back as money (the gain or loss is in Net kept)
+      if (Math.abs(u) >= 0.005) { invMove += u; invNames.push(inv.name); } } }
+  // his Dec 9: an account archived in the period with money still in it leaves the totals with no entry (wallet put in a drawer)
+  let archived = 0; const archNames = [];
+  for (const ac of db.accounts || []) { if (!ac.archived) continue; const od = _acctOutDate(ac); if (od <= from || od > toKey) continue;
+    const bl = getAcctBalance(ac.id, toKey); if (Math.abs(bl) < 0.005) continue;
+    archived -= toPhp(bl, ac.currency, rB); archNames.push(ac.name); }
+  const rate = A2.net - A.net + flowFx, gap = B.net - (A.net + kept + outside + rate + archived + invMove);
+  return { from, to: toKey, opening, start: A.net, kept, outside, rate, archived, archNames, invMove, invNames, end: B.net, gap, snap: B.snap };
+}
+function _nwBridgeCard(toD, disp) {
+  const b = _nwBridge(toD); if (!b) return '';
+  const cv = v => fromPhp(v, disp, b.snap || undefined), fd = d => new Date(d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+  const sg = v => `${v < -0.005 ? '−' : '+'}${fmt(Math.abs(cv(v)), disp)}`, tol = Math.max(1, Math.abs(b.end) * 0.001), ok = Math.abs(b.gap) < tol;
+  const row = (l, v, sub, strong) => `<div class="nb-r${strong ? ' nb-t' : ''}"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><b>${v}</b></div>`;
+  return `<div style="padding:0 12px;margin-bottom:24px"><div class="nb-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:12px;font-weight:600;color:var(--text2)">Why it changed</div>
+      <span class="nb-pill ${ok ? 'ok' : 'gap'}">${ok ? '✓ Matched' : 'Not matched'}</span></div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:8px">${b.opening ? 'From the day before your first entry' : fd(b.from)} to ${b.to === today() ? 'today' : fd(b.to)}</div>
+    ${row(b.opening ? 'Opening balance' : 'Net worth on ' + fd(b.from).replace(/, \d{4}$/, ''), fmt(cv(b.start), disp))}
+    ${row('Net kept', sg(b.kept), 'income minus spending (Net tab)')}
+    ${Math.abs(b.outside) >= 0.005 ? row('Outside money', sg(b.outside), 'moved in or out, not income or spending') : ''}
+    ${row('Rate change', sg(b.rate), 'other currencies re-valued at the end rate')}
+    ${Math.abs(b.invMove || 0) >= 0.005 ? row('Investment value', sg(b.invMove), _esc(b.invNames.join(', ')) + ' re-valued, not income or spending') : ''}
+    ${Math.abs(b.archived || 0) >= 0.005 ? row('Archived with money', sg(b.archived), _esc(b.archNames.join(', ')) + ' taken out of your totals') : ''}
+    ${Math.abs(b.gap) < 0.005 ? '' : Math.abs(b.gap) < 1 ? row('Rounding', sg(b.gap), 'centavos from converting between currencies') : row(ok ? 'Small difference' : 'Unexplained', sg(b.gap), ok ? 'not traced to an entry; under 0.1%, so it counts as matched' : 'not traced to any entry yet')} ${/* Dec 9 check: the rows always add up to the total, even when it counts as matched */''}
+    ${row('Net worth ' + (b.to === today() ? 'today' : 'on ' + fd(b.to).replace(/, \d{4}$/, '')), fmt(cv(b.end), disp), '', true)}
+  </div></div>`;
+}
+
+// his Dec 9 (year-end close #4, soft lock): a finished year is closed like a company's books. January is the grace
+// month for late receipts (the year before stays open until Jan 31); from Feb 1 it is closed. Nothing is blocked:
+// adding, editing, archiving or deleting anything dated in a closed year first says what it will change, then
+// goes ahead on Save anyway. Engineering view: a signed-off drawing can still be revised, but it asks for a revision.
+function _closedThrough() { const n = new Date(); return n.getFullYear() - (n.getMonth() === 0 ? 2 : 1); } // last closed year
+function _closedDate(d) { return !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(d.slice(0, 4)) <= _closedThrough(); }
+function _closedDatesFor(name, args) {
+  const out = [], a0 = args[0];
+  document.querySelectorAll('input[id$="-date"]').forEach(i => { if (i.id === 'csv-map-date' || !i.offsetParent) return; const v = parseInputDate(i.value); if (v) out.push(v); });
+  for (const a of args) if (typeof a === 'string') { // Dec 9 check: any id passed (a part payment's id comes second)
+    const t = (db.transactions || []).find(x => x.id === a); if (t) out.push(t.date);
+    for (const k of ['lent', 'borrowed']) { const l = (db.loans[k] || []).find(x => x.id === a); if (l) out.push(l.date); }
+    const lp = (db.loanPayments || []).find(x => x.id === a); if (lp) out.push(lp.date); }
+  if (typeof a0 === 'string') {
+    if (/FxHistory/.test(name) && db.fxHistory && db.fxHistory[a0] && args[1] != null && db.fxHistory[a0][args[1]]) out.push(db.fxHistory[a0][args[1]].date);
+  }
+  if (/^confirmBulk/.test(name) && typeof _txBulkSet !== 'undefined') for (const id of _txBulkSet) { const t = (db.transactions || []).find(x => x.id === id); if (t) out.push(t.date); }
+  if (name === 'confirmDeleteAccount' && typeof a0 === 'string') (db.transactions || []).forEach(t => { if (!t.archived && (t.accountId === a0 || t.toAccountId === a0)) out.push(t.date); });
+  if (name === 'doImportCSV' && typeof _csvImportState !== 'undefined' && _csvImportState) { const c = parseInt(document.getElementById('csv-map-date')?.value); if (c >= 0) (_csvImportState.rows || []).forEach(r => { const d = parseImportDate((r[c] || '').trim()); if (d) out.push(d); }); }
+  return out.filter(_closedDate);
+}
+function _closedAsk(dates, verb, go, what) {
+  dates = [...new Set(dates)];
+  const yrs = [...new Set(dates.map(d => d.slice(0, 4)))].sort(), Y = yrs.join(' and '), d0 = dates.slice().sort()[0], many = dates.length > 1;
+  const fd = new Date(d0 + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+  const title = `${Y} is closed`, body = `<div class="dlg-ask">${what === 'account' ? 'This account has entries in ' + Y + '.' : many ? 'Some of this is dated ' + Y + ' (earliest ' + fd + ').' : 'This is dated ' + fd + '.'} ${verb === 'Save' ? 'Saving' : verb === 'Archive' ? 'Archiving' : 'Deleting'} it changes the finished ${Y} numbers: the Net tab, the Dec 31 balance sheet and Why it changed.</div>`;
+  const cls = verb === 'Delete' ? 'btn-danger' : 'btn-warning';
+  const dl = document.querySelector('#dlg-overlay.open .dlg, #dlg-overlay.show .dlg'), ttl = document.getElementById('dlg-title');
+  if (dl && dl.offsetParent !== null && !dl.querySelector('.rv-ask-inline')) { // inside the open popup, like Discard changes? (PLS #199)
+    const hide = [document.getElementById('dlg-body'), document.getElementById('dlg-footer'), ...dl.querySelectorAll('.dlg-header button, .dlg-header .sheet-close')].filter(Boolean);
+    const old = ttl ? ttl.textContent : ''; hide.forEach(e => { e.dataset.askHid = e.style.display; e.style.display = 'none'; }); if (ttl) ttl.textContent = title;
+    const ask = document.createElement('div'); ask.className = 'rv-ask-inline';
+    ask.innerHTML = `${body}<div class="rv-foot"><button type="button" class="btn ${cls} rv-dang">${verb} anyway</button><button type="button" class="btn rv-sec">Cancel</button></div>`;
+    const wasRv = dl.classList.contains('rv-shell'); dl.classList.add('rv-shell'); dl.appendChild(ask); const [bGo, bNo] = ask.querySelectorAll('button');
+    const back = () => { ask.remove(); if (!wasRv) dl.classList.remove('rv-shell'); hide.forEach(e => { e.style.display = e.dataset.askHid || ''; delete e.dataset.askHid; }); if (ttl) ttl.textContent = old; };
+    bGo.onclick = () => { back(); go(); }; bNo.onclick = back; return;
+  }
+  window._closedGo = go; window._rvPending = 'dlg';
+  openDlg(title, body, `<button class="btn btn-ghost" onclick="closeDlg()">Cancel</button><button class="btn ${cls}" onclick="closeDlg();window._closedGo&&window._closedGo()">${verb} anyway</button>`);
+}
+function _closedWrap() { // every save, archive and delete that can touch a dated entry
+  const list = { Save: ['submitAddTx', 'submitTransfer', 'submitRemittance', 'submitExternal', 'saveEditTx', 'saveEditRemittance', 'saveEditTransfer', 'submitBalanceCorrection',
+      'saveLoanPayment', 'saveAddLoan', 'saveLoanFull', 'saveAddInv', 'confirmAddCapital', 'confirmSellInv', 'confirmRecordDividend', 'saveUpdateInvValue', 'saveEditInv',
+      'confirmAddFxHistory', 'saveFxHistoryEntry', 'confirmBatchSettleEdit', 'confirmBatchReimbSettleEdit', 'savePayPart', 'confirmReimbSettlement', 'confirmBatchSettleLoans', 'confirmBulkRecategorize', 'doImportCSV'],
+    Archive: ['archiveTx', 'confirmBulkArchive', 'confirmWriteOffLoan', 'confirmBatchWriteOffLoans', 'confirmWriteOffReimb'],
+    Delete: ['confirmDeleteTx', 'confirmBulkDelete', 'confirmDeleteAccount', 'deleteTxPerm', 'confirmDeleteLoanPayment', 'confirmDeleteLoan', 'confirmDeleteFxHistory', 'confirmDeleteInv', 'confirmVoidInvSale'] };
+  for (const [verb, names] of Object.entries(list)) for (const n of names) { const f = window[n]; if (typeof f !== 'function' || f._closedW) continue;
+    const w = function (...args) { if (window._closedPass || Date.now() < (window._closedOKUntil || 0)) return f.apply(this, args); /* one yes covers the follow-up questions of the same save */ const ds = _closedDatesFor(n, args);
+      if (!ds.length) return f.apply(this, args);
+      if (verb === 'Save' && /^save(Edit|LoanFull|FxHistoryEntry|PayPart)|Edit$/.test(n)) { // Dec 9 check: an edit saved with nothing changed changes no finished numbers, so it does not ask
+        const sh = [...document.querySelectorAll('.rv-shell')].find(x => x.getClientRects().length && x._rvSnapFn && x._rvSnap != null);
+        if (sh && sh._rvSnapFn() === sh._rvSnap) return f.apply(this, args); }
+      _closedAsk(ds, verb, () => { window._closedPass = true; window._closedOKUntil = Date.now() + 60000; try { return f.apply(this, args); } finally { window._closedPass = false; } }, n === 'confirmDeleteAccount' ? 'account' : ''); };
+    w._closedW = true; window[n] = w; }
+}
+window.addEventListener('load', _closedWrap);
+window.addEventListener('load', () => setTimeout(() => { try { const Y = _closedThrough(); if (!(db.yearClose && db.yearClose[Y]) && (db.transactions || []).some(t => !t.archived && (t.date || '').startsWith(Y + '-'))) _closeChecklistHTML(Y); } catch (e) {} }, 4000)); // record the review the first time the app opens after Feb 1
+function _wealthSetAsOf(d) { window._wealthAsOf = d || null; setAnalyticsTab('wealth'); }
 
 // ── Dashboard Reorder (C2) ──
 function getDashOrder() {
@@ -5087,7 +5325,8 @@ function _investmentGL(tx, toCurr) {
 //
 // The split that matters: "what left my pocket back then" is HISTORY and uses this. "what is this
 // worth now" — account balances, net worth, investment values, goal progress — stays on live rates
-// and must NOT be routed through here.
+// and must NOT be routed through here. A PAST date (Balance Sheet as of, year-end close, his Dec 9) is read at
+// that day's closing rate instead (getNetWorthAsOf), so a finished month or year never moves.
 //
 // Two legs, both historical: the tx currency to home base via the tx's own snapshot, then home to
 // the display currency via that same snapshot, so a round trip returns the original amount exactly.
@@ -5101,7 +5340,11 @@ function txAmtIn(amount, tx, toCurr) {
   else if (tx && tx.date && typeof getSnapshotRate === 'function') php = amount * getSnapshotRate(from, tx.date, tx.time);
   else php = toPhp(amount, from);
   if (!toCurr || toCurr === home) return php;
-  return fromPhp(php, toCurr, tx && tx.fxSnapshot);
+  // his Dec 9 (future-proof closed years): the display currency is also read at the rate of the entry's day,
+  // so a rate added later never rewrites a finished month or year (PLS #136)
+  if (tx && tx.fxSnapshot && tx.fxSnapshot[toCurr]) return fromPhp(php, toCurr, tx.fxSnapshot);
+  if (tx && tx.date && typeof getSnapshotRate === 'function') { const r = getSnapshotRate(toCurr, tx.date, tx.time); if (r) return php / r; }
+  return fromPhp(php, toCurr);
 }
 
 // -- PSS #317 -- ONE rule for "spending that counts against a budget" (PLS #63). It was typed out in
@@ -5777,7 +6020,7 @@ function _rvApply(shell, body, isDlg, sheetId) {
   if (!cancel) { cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel'; }
   // PLS #356: Cancel asks first when something in the form was changed (snapshot taken when it opened)
   const _snap = () => [...body.querySelectorAll('input,select,textarea')].filter(el => !(el.closest('[data-rv-keep]') && !el.value) /* PLS #357: an empty More options row is not a change */).map(el => el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value).join('\u0001');
-  setTimeout(() => { shell._rvSnap = _snap(); }, 120); // after the form's own setTimeout fills
+  setTimeout(() => { shell._rvSnap = _snap(); }, 120); shell._rvSnapFn = _snap; // after the form's own setTimeout fills (the closed-year ask reads it too)
   cancel.onclick = () => {
     const dirty = shell._rvSnap != null && _snap() !== shell._rvSnap;
     if (dirty && !isDlg) { _rvAskDiscard(() => closeSheet(sheetId)); return; }
@@ -6086,6 +6329,10 @@ function showBucketInfo(key) {
 // ── PERSONAL STRUCTURE SET #3 ── Overview widget info tooltips: tap (i) icon shows plain-English definition
 const _WIDGET_INFO = {
   'velocity': {title:'Spending velocity', body:'Shows your <b>daily spending rate</b> for the current month and projects where you\'ll end up by month-end at this pace. Green = healthy pace · Amber = slightly above your average · Red = overspending. Helps you adjust before the month ends.<br><br>Counts your <b>usual spending</b>. One-time losses are left out (loan write-offs, settlement losses, investments sold below cost). FX losses and fees are included.'}, // PSS #88
+  'burn': {title:'Burn rate', body:() => { const b = window._dvBurnNow || {}, f = v => fmt(v || 0, b.disp), d = n => n + (n === 1 ? ' day' : ' days');
+    if (b.empty) return b.pexp > 0.005 ? `Nothing logged yet this month, so the card shows last month's pace to beat.<br><br><b>${_esc(b.pmon || 'Last month')} a day</b> = spent ÷ days in the month<br>${f(b.pexp)} ÷ ${d(b.pdim)} = <b>${f(b.pavg)} a day</b><br><br>The gauge starts with your first entry and first pay this month.` : `Nothing logged yet this month. The gauge starts with your first entry and first pay this month.`;
+    return `<b>Burn rate</b> = spent this month ÷ days so far<br>${f(b.exp)} ÷ ${d(b.day)} = <b>${f(b.rate)} a day</b><br><br><b>Safe limit</b> = pay received this month ÷ days in the month<br>`
+      + (b.safe > 0.005 ? `${f(b.inc)} ÷ ${d(b.dim)} = <b>${f(b.safe)} a day</b><br>Pay still to come is not counted.<br><br>Needle: green under 70% of the safe limit, amber from 70% to 100%, red above it.` : `No pay received yet this month, so the gauge rests until it comes in.`); }}, // PLS #202 (his Dec 9 ask)
   'runway': {title:'Cash runway', body:'How many <b>months your liquid cash can last</b> at your <b>6-month average</b> spending rate. Red zone (under 3 months) means you need a buffer or income soon. Useful for emergency planning.'},
   'anomaly': {title:'Unusual transactions', body:'Highlights transactions that are <b>much larger than your usual spend in that category</b> (more than 2× your category average). Helps catch unusual or accidental large purchases you might want to review.'},
   'forecast': {title:'Month-end forecast', body:'Predicts your <b>final income, expense, and net for the month</b> based on your daily pace so far. The confidence band shows the realistic range. Actual numbers usually land within it.'},
@@ -6106,7 +6353,7 @@ const _WIDGET_INFO = {
 function _widgetInfo(key) {
   const def = _WIDGET_INFO[key];
   if (!def) return;
-  showInfo(def.title, def.body);
+  showInfo(def.title, typeof def.body === 'function' ? def.body() : def.body);
 }
 // Reusable info button HTML — small (i) that taps to show definition (unified clean outlined style)
 function _msLbl(l) { return String(l == null ? '' : l).replace(/ — /g, ': '); } // PSS #210: older saved labels had a dash
@@ -6282,7 +6529,7 @@ function _fitMoney(el) { if (!el || !el.isConnected) return; el.style.fontSize =
     window.addEventListener('resize', run); run(); };
   document.body ? start() : document.addEventListener('DOMContentLoaded', start); })();
 function _npCents(v, c) { // PLS #354: the box's own currency places (crypto 8, dinars 3, else 2); a whole number stays whole
-  const d = c && (isCryptoCurrency(c) || THREE_DEC_CURR.has(c)) ? currencyDecimals(c) : 2, f = Math.pow(10, d), r = Math.round(v * f) / f;
+  const d = c && (isCryptoCurrency(c) || THREE_DEC_CURR.has(c) || ZERO_DEC_CURR.has(c)) ? currencyDecimals(c) : 2, f = Math.pow(10, d), r = Math.round(v * f) / f; /* PLS #354 (Dec 9): yen and won boxes keep whole numbers */
   if (Number.isInteger(r)) return String(r); return isCryptoCurrency(c) ? String(r) : r.toFixed(d); }
 // PLS #354 (Dec 1, his go): a box tied to one account takes that account's currency, not the form's first picker
 // (Transfer received + fee, Remittance send/received/fee, Edit remittance, Bank reconciliation).
@@ -7108,33 +7355,48 @@ function _dvBubbles(segs, base) {
   let BH = 272, KR = KR0, placed = [];
   const list = [...segs].sort((a, b) => b.v - a.v), mxv = list[0].v;
   for (let tries = 0; tries < 14; tries++) {
-    placed = []; const kx = KR + 2, ky = BH / 2; let fail = false;
+    placed = []; const kx = KR + 2, ky = BH / 2; let fail = false, gx = kx, gy = ky;
     for (const s of list) {
-      const r = Math.min(KR, Math.max(34 * KR / KR0, KR * Math.sqrt(s.v / mxv)));
+      const r = Math.min(KR, Math.max(13 * KR / KR0, KR * Math.sqrt(s.v / mxv))), rE = r < 34 * KR / KR0 ? r + 17 : r, lab = rE > r; s._r = r; /* his Dec 9: every bubble's area follows its % (was a 34px floor, so 9% and <1% looked the same). A bubble too small for its name shows its icon, with the % just under it (rE keeps room for that) */
       let best = null;
       for (let x = r; x <= BW - r; x += 2) for (let y = r; y <= BH - r; y += 2) {
-        if (placed.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r + 4)) continue;
-        const d = Math.hypot(x - (placed.length ? kx + 70 : kx), y - ky); if (!best || d < best.d) best = { x, y, d };
+        if (y + (lab ? r + 18 : r) > BH) continue;
+        const me = [[x, y, r]].concat(lab ? [[x, y + r + 9, 9]] : []); // the bubble, and its % under it when it has one
+        if (placed.some(q => q.sh.some(a => me.some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2] + b[2] + 3)))) continue;
+        const d = placed.length ? Math.hypot(x - gx, y - gy) : Math.hypot(x - kx, y - ky); if (!best || d < best.d) best = { x, y, d }; // his Dec 9 (November look): packed close around the group's middle
       }
-      if (!best) { fail = true; break; } placed.push({ s, r, x: best.x, y: best.y });
+      if (!best) { fail = true; break; } placed.push({ s, r, rE, x: best.x, y: best.y, sh: [[best.x, best.y, r]].concat(lab ? [[best.x, best.y + r + 9, 9]] : []) });
+      { const A = placed.reduce((t, q) => t + q.r * q.r, 0); gx = placed.reduce((t, q) => t + q.x * q.r * q.r, 0) / A; gy = placed.reduce((t, q) => t + q.y * q.r * q.r, 0) / A; }
     }
     if (!fail) break; KR *= 0.93;
   }
-  const x0 = Math.min(...placed.map(q => q.x - q.r)), x1 = Math.max(...placed.map(q => q.x + q.r)), y0 = Math.min(...placed.map(q => q.y - q.r)), y1 = Math.max(...placed.map(q => q.y + q.r));
+  const x0 = Math.min(...placed.map(q => q.x - q.r)), x1 = Math.max(...placed.map(q => q.x + q.r)), y0 = Math.min(...placed.map(q => q.y - q.r)), y1 = Math.max(...placed.map(q => q.y + (q.rE > q.r ? q.r + 16 : q.r)));
   const sx = (BW - (x1 - x0)) / 2 - x0, sy = 2 - y0; placed.forEach(q => { q.x += sx; q.y += sy; }); BH = Math.ceil(y1 - y0) + 4;
   let svg = `<svg class="dv-bub" viewBox="0 0 ${BW} ${BH}" role="img" aria-label="${_esc(segs.map(s => s.n + ' ' + s.pt).join(', '))}">`;
-  placed.forEach(({ s, r, x, y }) => {
+  const keyL = []; placed.forEach(({ s, r, rE, x, y }) => {
     const o = dark ? Math.max(.5, s.o) : s.o, light = !dark && !s.k && o < .7;
     // PSS #318: white letters on green sit on #15803d (5:1); pale bubbles get dark letters
     svg += `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${s.k ? '#15803d' : 'var(--accent)'}" fill-opacity="${s.k ? 1 : o}"/>`;
-    const L = _dvFit(s.n, s.pt, r, s.k, ff);
+    const L = rE > r ? null : _dvFit(s.n, s.pt, r, s.k, ff); if (s.k && !s.ic) s.ic = '✓'; // Dec 9 check: a small Kept bubble crashed (no room for its words); it now shows a tick like the icons
+    if (rE > r || !L) { const big = /^\+\d/.test(s.ic); // small bubble: icon inside, % under it (same rule as the room kept for it)
+      svg += `<text class="bi" data-x="${x}" data-y="${y}" text-anchor="middle" dominant-baseline="central" x="${x}" y="${(y + (big ? 0 : r * 0.04)).toFixed(1)}" font-size="${(big ? Math.max(9, r * 0.6) : Math.max(10, r * 0.95)).toFixed(1)}" font-weight="700" fill="${light ? 'var(--text)' : '#fff'}"${big ? ' font-family="var(--mono)"' : ''}>${_esc(s.ic)}</text>`;
+      svg += `<text text-anchor="middle" x="${x}" y="${(y + r + 13).toFixed(1)}" font-size="10" font-weight="700" fill="var(--text)">${_esc(s.pt)}</text>`; keyL.push(s); return; }
     svg += `<g class="bt" data-x="${x}" data-y="${y}" fill="${light ? 'var(--text)' : '#fff'}">` + L.ms.map(m => `<text text-anchor="middle" x="${x}" y="${(y + m.base - L.mid).toFixed(2)}" font-size="${m.fs}" font-weight="${m.w}">${_esc(m.t)}</text>`).join('') + `</g>`;
   });
-  return svg + '</svg>';
+  return svg + '</svg>' + (keyL.length ? `<div class="dv-bk" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:6px 0 2px;font-size:10px;color:var(--text3)">${keyL.map(q => `<span style="white-space:nowrap">${/^\+\d/.test(q.ic) ? `<b style="font-family:var(--mono)">${_esc(q.ic)}</b>` : _esc(q.ic)} ${_esc(q.n)}</span>`).join('')}</div>` : ''); // names of the bubbles too small to hold them (icons + names, never colour alone)
 }
 // PSS #319: canvas and the SVG text differ by up to 1px, so each block is redrawn off screen, its real ink measured, and moved
 async function _dvCentre(root) {
   const ff = _dvFont().replace(/'/g, '').replace(/"/g, '');
+  // his Dec 9: an icon in a small bubble is centred on its real ink too (emoji boxes are not centred on the drawing)
+  for (const t of root.querySelectorAll('svg.dv-bub text.bi')) { try {
+    const fs = +t.getAttribute('font-size'), S = 8, B = Math.ceil(fs * 3), c = document.createElement('canvas'); c.width = c.height = B * S; const g = c.getContext('2d');
+    g.scale(S, S); g.font = `${t.getAttribute('font-weight') || 400} ${fs}px ${t.getAttribute('font-family') === 'var(--mono)' ? getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace' : _dvFont()}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(t.textContent, B / 2, B / 2);
+    const d = g.getImageData(0, 0, B * S, B * S).data; let a = 1e9, b = -1, u = 1e9, v = -1;
+    for (let yy = 0; yy < B * S; yy++) for (let xx = 0; xx < B * S; xx++) if (d[(yy * B * S + xx) * 4 + 3] > 40) { if (xx < a) a = xx; if (xx > b) b = xx; if (yy < u) u = yy; if (yy > v) v = yy; }
+    if (b < 0) continue; const dx = ((a + b + 1) / 2) / S - B / 2, dy = ((u + v + 1) / 2) / S - B / 2;
+    t.setAttribute('dominant-baseline', 'middle'); t.setAttribute('x', (+t.dataset.x - dx).toFixed(2)); t.setAttribute('y', (+t.dataset.y - dy).toFixed(2));
+  } catch (e) {} }
   for (const g of root.querySelectorAll('svg.dv-bub g.bt')) {
     try {
       const x = +g.dataset.x, y = +g.dataset.y, ts = [...g.querySelectorAll('text')];
@@ -7172,11 +7434,12 @@ function _dvFlowHTML(curr, disp) {
     const k = main ? main.name : 'Other'; byMain[k] = (byMain[k] || 0) + (it.amt || 0);
   });
   const cats = Object.entries(byMain).filter(x => x[1] > 0.005).sort((a, b) => b[1] - a[1]);
-  const top = cats.slice(0, 4), oth = cats.slice(4).reduce((s, x) => s + x[1], 0); if (oth > 0.005) top.push(['Other', oth]);
+  const _all5 = cats.length <= 5, top = cats.slice(0, _all5 ? 5 : 4), oth = _all5 ? 0 : cats.slice(4).reduce((s, x) => s + x[1], 0); if (oth > 0.005) top.push(['Other', oth]); // Dec 9 check: with exactly 5 categories the 5th shows itself, not '+1 Other'
   const ofIn = inc > 0.005 && inc >= exp, base = ofIn ? inc : exp; // spent more than came in: shares of what went out
   const pt = v => { const p = v / base * 100; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%'; };
   const op = [1, .78, .6, .45, .32];
-  const segs = top.map((c, i) => ({ n: c[0], v: c[1], o: op[i], pt: pt(c[1]) }));
+  const _icOf = n => { const c = (db.categories.expense || []).find(x => x.name === n); return c && c.icon ? c.icon : ''; };
+  const segs = top.map((c, i) => ({ n: c[0], v: c[1], o: op[i], pt: pt(c[1]), ic: c[0] === 'Other' && oth > 0.005 && i === top.length - 1 ? '+' + (cats.length - 4) : (_icOf(c[0]) || '🏷️') }));
   if (ofIn && kept > 0.005) segs.push({ n: 'Kept', v: kept, k: true, o: 1, pt: pt(kept) });
   const keptCol = Math.abs(kept) < 0.005 ? '' : kept < 0 ? ' style="color:var(--red-t)"' : ' style="color:var(--green-t)"'; // PSS #318: zero is plain
   return `<div class="dv-c dv-flow fz-link" onclick="_openReportFrom('overview')">${head}
@@ -7188,21 +7451,22 @@ function _dvFlowHTML(curr, disp) {
 // Safe limit = what came in this month ÷ days in the month. Zones: green up to 70% of the safe limit, amber to 100%, red to 2x.
 function _dvBurnHTML(curr, disp) {
   const { now, day, dim } = _dvMonth(), inc = curr.income || 0, exp = curr.expense || 0;
-  const head = _dvHead('Burn rate', "_openReportFrom('overview')"); // his Dec 2: full details on Analytics Overview
-  if (inc < 0.005 && exp < 0.005) { const pv = _dvPrev(), avg = pv.exp / pv.dim;
+  const head = _dvHead('Burn rate' + _infoBtn('burn'), "_openReportFrom('overview')"); // his Dec 2: full details on Analytics Overview; his Dec 9: (i) explains the math
+  if (inc < 0.005 && exp < 0.005) { const pv = _dvPrev(), avg = pv.exp / pv.dim; window._dvBurnNow = { empty: true, disp, pexp: pv.exp, pdim: pv.dim, pavg: avg, pmon: pv.mon }; // Dec 9 check: the (i) explains this view too
     return `<div class="dv-c dv-burn">${head}${pv.exp > 0.005 ? `<div class="dv-s">No spending yet. ${pv.mon} averaged:</div><div class="dv-pavg">${fmt(avg, disp)}<small> a day</small></div><div class="dv-s">Stay under it to beat last month</div>` : '<div class="dv-s">Nothing yet this month</div>'}${_wtsDashLine()}</div>`; }
   const rate = exp / day, safe = inc / dim, vs = _dvVs(curr, now);
+  window._dvBurnNow = { exp, inc, day, dim, rate, safe, disp };
   let gauge = '';
   if (safe > 0.005) {
     const gmax = safe * 2, ang = v => Math.PI * (1 - Math.min(Math.max(v, 0), gmax) / gmax), P = (v, r) => [110 + r * Math.cos(ang(v)), 104 - r * Math.sin(ang(v))];
     const arc = (v0, v1, c) => { const [a, b] = P(v0, 86), [e, f] = P(v1, 86); return `<path d="M${a.toFixed(1)},${b.toFixed(1)} A86,86 0 0,1 ${e.toFixed(1)},${f.toFixed(1)}" stroke="${c}" stroke-width="14" fill="none"/>`; };
     const g = gmax * 0.012, [nx, ny] = P(rate, 70);
     gauge = `<svg class="dv-gz" viewBox="0 0 220 118" aria-hidden="true">${arc(0, safe * .7 - g, '#22c55e')}${arc(safe * .7 + g, safe - g, '#f59e0b')}${arc(safe + g, gmax, '#ef4444')}<line x1="110" y1="104" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="104" r="6" fill="var(--text)"/></svg>`;
-  }
+  } else gauge = `<svg class="dv-gz" viewBox="0 0 220 118" aria-hidden="true"><path d="M24,104 A86,86 0 0,1 196,104" stroke="var(--bg4)" stroke-width="14" fill="none"/><line x1="110" y1="104" x2="40" y2="104" stroke="var(--text3)" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="104" r="6" fill="var(--text3)"/></svg>`; // his Dec 9: no pay yet = gauge rests
   return `<div class="dv-c dv-burn">${head}
-    <div class="dv-g${gauge ? '' : ' nog'}">${gauge ? `<div class="dv-gw">${gauge}</div>` : ''}<div class="dv-gt">
+    <div class="dv-g">${gauge ? `<div class="dv-gw">${gauge}</div>` : ''}<div class="dv-gt">
       <div class="dv-n">${fmt(rate, disp)}</div><div class="dv-u">a day</div>
-      <div class="dv-l">${safe > 0.005 ? `Safe limit ${fmt(safe, disp)}` : 'No safe limit yet, nothing came in this month'}</div>
+      <div class="dv-l">${safe > 0.005 ? `Safe limit ${fmt(safe, disp)}` : 'Gauge starts when your first pay this month comes in'}</div>
       ${vs ? `<span class="dv-p ${vs.cls}">${_esc(vs.txt)} ${vs.sub}</span>` : ''}</div></div>
     ${_wtsDashLine()}</div>`;
 }
@@ -7695,7 +7959,7 @@ const UX_DRIVE_SNAPSHOT_LIMIT = 20;     // count — max snapshots shown in Driv
 const UX_RECON_HISTORY_LIMIT = 50;      // count — max reconciliation records kept
 
 // ── APP VERSION ──
-const APP_BUILD = '5'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
+const APP_BUILD = '6'; /* PSS #256: the small number after the version, same as the cache name in sw.js; raise both together */
 const APP_VERSION = '1.2.20'; // his Dec 4: 'dapat 1.2.20.0 kase andami nang ginawa'. // his call Oct 31: a major change gets a new number. Earlier: his call (Sep 2026): the build count stops at v-150; plain version numbers from here (1.2.0, 1.2.1 ...)
 const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after the October ships (v1.2.6, v1.2.7)
 // ── PERSONAL STRUCTURE SET #23 ── English-only UI. All user-facing strings (labels, buttons,
@@ -7703,6 +7967,26 @@ const APP_VERSION_DATE = 'December 2026'; // PSS #162: was still September after
 // developer code comments, never in anything the user sees in the app.
 const APP_CHANGELOG = [
   // PSS #162 (his Dec 2): 1.2.19 is grouped by build, newest first: '1.2.19.N' = the ship with cache -N. A new ship adds its own entry on top.
+  { ver: '1.2.20.6', date: 'Dec 9, 2026', changes: [
+    '🔑 When the Google Drive sign-in expires, the app asks once with its own pop-up; the Google window opens only when you tap Sign in (it no longer pops up by itself while syncing)', // PLS #215, #216
+    '🫧 Money flow bubbles: each bubble\'s size now follows its % (small ones were all the same size); a bubble too small for its name shows its icon with the % under it, and the names are listed below', // PSS #269, #319
+    '🗄️ Why it changed shows "Archived with money" when an account still holding money is archived, so it still matches; an archived account leaves past month ends from the day it was archived', // PLS #136
+    '📆 Overview Year view for the current year now matches a finished year: the donut, the year month by month, and spending patterns for the year so far (month-only cards stay in Month view)', // PSS #320
+    '💴 Yen, won and other currencies with no coins below 1 are now saved as whole amounts (keypad, typed boxes, converted transfers, split shares), so the rows always add up to the balance', // PLS #354
+    '🫙 Insights savings tile shows what you have really kept so far this month; the month-end estimate is the line under it', // PLS #184
+    '📐 Insights "Pace so far" is now called "Projected spending", since it is the month-end figure at this pace', // PSS #320
+    '🔭 Insights Looking ahead in plainer words: Expected savings next month, If pay stops, Upcoming bills (only until the month ends), Total saved since you started', // PSS #320
+    '🗓️ Overview runway blocks now start at the current month, so they stay right after the new year', // PSS #320
+    '🧩 Insights for past months now use the same tiles as this month (budgets, income, spent, kept, biggest spend)', // PSS #320
+    '📒 Overview donut has a Net tab (income statement for the period), and a finished year shows as a closed wrap-up with every month side by side', // PSS #320
+    '✈️ Ways to save gives no skip-it tips on trip days (it says what is over plan and that tips rest until you are back); after the trip, what skipping saves is worked out from normal days', // PLS #295
+    '📈 Budget pace recaps: a past month shows how each budget ended, and the Year view shows plan vs actual for the whole year with the categories that went over', // PSS #204
+    '📋 Insights has a Year-end review (Dec 15 to Jan 31, and in each year\'s Year view): categories, months matched, money still owed and how long, accounts checked against the bank. A closed year keeps its review as recorded and shows a lock', // PSS #320
+    '🔒 A finished year closes on Feb 1 (January is for late receipts). Adding, editing, archiving or deleting anything dated in a closed year asks first, then saves on Save anyway (opening an entry and saving with no change does not ask)', // PLS #136
+    '⚖️ Wealth has Why it changed: start + net kept + outside money + rate change + investment value = end, with Matched or the amount not traced; loans and split bills paid back in another currency count in rate change; investments topped up later no longer count in earlier month ends', // PLS #136
+    '🧾 Wealth shows your net worth as of any month end (year ends kept), at that day\'s closing rate; finished months and years no longer change when you add a new rate later', // PLS #136
+    'ⓘ Burn rate has an (i) that shows how the rate and safe limit are worked out; before your first pay of the month the gauge rests in grey', // PLS #202
+  ] },
   { ver: '1.2.20.5', date: 'Dec 8, 2026', changes: [
     '✨ Auto-allocate cleaned up: same look as a transaction\'s details, Limit as a small pill in the bottom bar (it stays a pill while you change it), Apply and Close side by side, and the bar splits Needs and Wants', // PSS #169
     '📊 Auto-allocate rows look like Planning rows: spent and usual on one line, a bar of spent vs plan, and Locked / Unlocked under the amount; one-line warning, How it works folds away', // PSS #169
@@ -11215,7 +11499,7 @@ function submitRemittance() {
         if (!db.fxHistory[recordCurr]) db.fxHistory[recordCurr] = [];
         // PLS #82: stamp tx time so rate applies from this moment onwards
         db.fxHistory[recordCurr].push({ date, time, rate: recordRate, source: 'remittance' });
-        if (db.fxHistory[recordCurr].length > 500) db.fxHistory[recordCurr] = db.fxHistory[recordCurr].slice(-500);
+        if (db.fxHistory[recordCurr].length > 5000) db.fxHistory[recordCurr] = db.fxHistory[recordCurr].slice(-5000);
         // -- PERSONAL LOGIC SET #151 -- A remittance no longer overwrites db.fxRates. That line
         // made ONE transfer set the app-wide rate, so every PGK balance on every screen was then
         // valued at a remittance rate -- which carries the transfer service's margin and is not
@@ -13873,7 +14157,7 @@ function saveEditTx(txId, overpayChoice) {
   } else {
     const amount = parseFloat(document.getElementById('edit-amount')?.value);
     if (!amount || !(roundMoney(amount, tx.currency) > 0)) { _back609(); showToast('Enter valid amount'); return; }
-    tx.amount = ((tx.isReimbSettlementLoss && tx.writeOffReason) || _pbSame537) ? _origEditAmt530 : roundMoney(amount, tx.currency); // PLS #354 (#276: a write-off keeps its amount; #279 too)
+    tx.amount = ((tx.isReimbSettlementLoss && tx.writeOffReason) || _pbSame537 || amount === _origEditAmt530 /* PLS #354 (Dec 9): an unchanged amount keeps what was saved (older ¥ cents stay) */) ? _origEditAmt530 : roundMoney(amount, tx.currency); // PLS #354 (#276: a write-off keeps its amount; #279 too)
     if (document.getElementById('edit-person')) tx.personName = document.getElementById('edit-person').value.trim();
     if (document.getElementById('edit-duedate')) tx.dueDate = document.getElementById('edit-duedate').value;
   }
@@ -14322,13 +14606,15 @@ function saveEditRemittance(txId) {
   const fromAcct = db.accounts.find(a=>a.id===fromId);
   const toAcct = db.accounts.find(a=>a.id===toId);
   const isCross = fromAcct.currency !== toAcct.currency;
+  const _same354 = amount === tx.amount && rate === tx.rate && tx.toAmount != null && tx.toAccountId === toId; // PLS #354 (Dec 9): unchanged Save keeps the saved received amount
   _remRateDrop(tx); // PLS #151: the old rate leaves the history, the edited one goes in below
   tx.fromAccountId = fromId;
   tx.toAccountId = toId;
   tx.currency = fromAcct.currency;
-  tx.amount = roundMoney(amount, fromAcct.currency);
+  tx.amount = _same354 ? tx.amount : roundMoney(amount, fromAcct.currency);
+  const _oldTo354 = tx.toAmount;
   tx.rate = rate;
-  tx.toAmount = roundMoney(amount * rate, toAcct.currency);
+  tx.toAmount = _same354 ? _oldTo354 : roundMoney(amount * rate, toAcct.currency);
   if (newDate) tx.date = newDate;
   tx.time = document.getElementById('erm-time')?.value || tx.time;
   tx.notes = document.getElementById('erm-notes')?.value?.trim() || '';
@@ -16362,7 +16648,7 @@ function archiveAccount(acctId, sure) {
 }
 function restoreAccount(acctId) {
   const a = db.accounts.find(x=>x.id===acctId);
-  if (a) { a.archived=false; saveDBWithSync(); closeSheet('gen'); renderAccounts(); renderPageHeader('accounts'); showToast('Account restored'); }
+  if (a) { a.archived=false; delete a.archivedAt; /* Dec 9: a restored account has no archive day */ saveDBWithSync(); closeSheet('gen'); renderAccounts(); renderPageHeader('accounts'); showToast('Account restored'); }
 }
 // NOT-A-BUG (PSS #67 item 13): this IS the guard. confirmDeleteAccount below is the inner step
 // and assumes this check already passed — calling it directly orphans transactions in a way the
@@ -16626,7 +16912,7 @@ function saveUpdateInvValue(invId) {
   if (!inv) return;
   const val = roundMoney(parseFloat(document.getElementById('uiv-val')?.value), inv.currency); // PLS #325
   if (!Number.isFinite(val) || val < 0) { showToast('Enter valid amount'); return; } // PLS #326: 0 is a real value (it went to zero)
-  inv.currentValue = roundMoney(val, inv.currency); inv.lastUpdated = today();
+  _invSeed(inv); inv.currentValue = roundMoney(val, inv.currency); inv.lastUpdated = today(); _invLogValue(inv);
   saveDBWithSync(); closeSheet('gen2'); closeSheet('gen'); renderAfterInvChange(); showToast('Value updated');
 }
 
@@ -16728,7 +17014,7 @@ function confirmAddCapital(invId) {
   const notes = document.getElementById('acap-notes')?.value?.trim()||'';
   // Capital + currentValue both increase by the same amount → neutral (no phantom gain/loss)
   inv.amount = roundMoney((inv.amount||0) + add, inv.currency);
-  inv.currentValue = roundMoney((inv.currentValue!=null?inv.currentValue:inv.amount) + add, inv.currency);
+  _invSeed(inv); inv.currentValue = roundMoney((inv.currentValue!=null?inv.currentValue:inv.amount) + add, inv.currency); _invLogValue(inv);
   if (acctId) {
     db.transactions.push({ id:'tx-'+genId(), type:'transfer', fromAccountId:acctId, toAccountId:null, amount:add, currency:inv.currency, accountId:acctId, date, time, categoryId:'sc-investreturns', notes:`Added capital to ${inv.name}${notes?' — '+notes:''}`, isInvestmentFund:true, investmentId:invId, fxSnapshot:buildFxSnapshot(date,time), createdAt:new Date().toISOString() });
   }
@@ -16848,7 +17134,7 @@ function saveEditInv(id) {
   inv.type=document.getElementById('ei-type')?.value||inv.type;
   // PLS #326: changing the amount invested moves the value by the same amount, as Add capital does (PLS #88).
   // It left the value behind: 1,000 -> 1,500 took 500 more from the account and showed a 500 loss.
-  if (eiAmt !== oldAmt && inv.status !== 'sold') inv.currentValue = Math.max(0, roundMoney((inv.currentValue ?? oldAmt) + (eiAmt - oldAmt), newCur));
+  if (eiAmt !== oldAmt && inv.status !== 'sold') { _invSeed(inv); inv.currentValue = Math.max(0, roundMoney((inv.currentValue ?? oldAmt) + (eiAmt - oldAmt), newCur)); _invLogValue(inv); }
   inv.amount=eiAmt;
   inv.currency=newCur;
   inv.sourceAccountId=document.getElementById('ei-src')?.value||null;
@@ -20191,7 +20477,7 @@ function _periodStrip(o) {
   const mkOf = (y, m) => `${y}-${String(m).padStart(2,'0')}`;
   const tabs = [];
   if (isYear) {
-    for (let y = Number(first.slice(0,4)); y <= curY; y++) tabs.push({ p:'Y:'+y, l: y === curY ? `${y} · to date` : String(y), on: sel === 'Y:'+y });
+    for (let y = Number(first.slice(0,4)); y <= curY; y++) tabs.push({ p:'Y:'+y, l: y === curY ? `${y} · to date` : (typeof _closedThrough === 'function' && y <= _closedThrough() ? `${y} <span class="ps-lock" aria-label="closed">${_ico('lock', 11)}</span>` : String(y)), on: sel === 'Y:'+y }); // his Dec 9: a closed year shows a lock (#4)
   } else if (wide) {
     const Y = Number(sel.slice(0,4));
     if (Y > Number(first.slice(0,4))) tabs.push({ p: mkOf(Y-1, 12), l: `‹ ${Y-1}`, edge:true });
@@ -20953,7 +21239,7 @@ card.querySelectorAll('div[data-ovcat]').forEach(pane => { const hidden = pane.s
     const pl = top.map((t, k) => { const m = ang[k]; const rr = R + jit[k]; return {t, x: c + rr * Math.cos(m), y: c + rr * Math.sin(m), r: rad(t)}; });
     html = `<div style="position:relative;width:${S}px;height:${S}px"><svg data-ovm="1" aria-hidden="true" width="${S}" height="${S}"><circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="var(--text3)" stroke-width="1" opacity=".5" stroke-dasharray="1 4" stroke-linecap="round"/></svg>
       ${pl.map((p, i) => `<div role="img" aria-label="${(p.t.name || '').replace(/"/g, '&quot;')} ${p.t.v < 1 ? 'under 1' : Math.round(p.t.v)}%" style="position:absolute;left:${p.x - p.r}px;top:${p.y - p.r}px;width:${2 * p.r}px;height:${2 * p.r}px;border-radius:50%;background:${i ? 'var(--bg2)' : 'var(--text)'};border:1.5px solid var(--text);display:flex;align-items:center;justify-content:center;font-size:${Math.max(11, p.r * 0.8)}px;box-sizing:border-box">${p.t.emo}</div><div style="position:absolute;left:${c + (p.x - c) * (1 + (p.r + 12) / R) - 20}px;top:${c + (p.y - c) * (1 + (p.r + 12) / R) - 7}px;width:40px;text-align:center;font-size:10px;font-weight:700">${p.t.v < 1 ? '<1' : Math.round(p.t.v)}%</div>`).join('')}
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:17px;font-weight:700">${tot}</div><div style="font-size:10px;color:var(--text3)">this month</div></div></div>`; html = `<div style="padding:10px 0">${html}</div>`; 
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:17px;font-weight:700">${tot}</div><div style="font-size:10px;color:var(--text3)">${(() => { const _p = window._analyticsOverviewPeriod; return _anIsYear(_p) ? (_anYear(_p) === new Date().getFullYear() ? 'this year' : 'in ' + _anYear(_p)) : (!_p || _p === currMonthKey()) ? 'this month' : 'in ' + new Date(+_p.slice(0,4), +_p.slice(5,7) - 1, 1).toLocaleDateString('en', { month: 'short' }); })()}</div></div></div>`; html = `<div style="padding:10px 0">${html}</div>`; 
   holder.innerHTML = html; holder.style.width = '100%'; });
 }
 // PSS #161 (his Dec 3 picks): Income diversification + Account concentration = thick ring with gaps, big % / count in the middle,
@@ -21010,7 +21296,7 @@ try { const c = card('What changed'); if (c) { const rows = [...c.querySelectorA
       <div title="usual" style="position:absolute;left:${usu / mx * 100}%;top:1px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--text)"></div>`;
     const pill = [...r.children].find(k => /▲|▼/.test(k.innerText)); if (c.getBoundingClientRect().width < 450) { b.style.cssText = 'position:relative;height:16px;margin:0 0 6px 38px'; r.insertAdjacentElement('afterend', b); return; } r.insertBefore(b, pill); r.firstElementChild.style.flex = '0 0 42%'; pill.style.minWidth = '66px'; pill.style.textAlign = 'center'; pill.style.boxSizing = 'border-box'; });
   const leg = document.createElement('div'); leg.style.cssText = 'display:flex;gap:14px;align-items:center;font-size:10px;color:var(--text3);margin:4px 0 2px';
-  leg.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:6px;border-radius:3px;background:${tint('var(--red)', 70)}"></i>This month</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:2px;height:12px;border-radius:1px;background:var(--text)"></i>Your usual</span>`;
+  leg.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:6px;border-radius:3px;background:${tint('var(--red)', 70)}"></i>${_ovPerWord(true)}</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:2px;height:12px;border-radius:1px;background:var(--text)"></i>Your usual</span>`;
   const sub = [...c.querySelectorAll('div')].find(e => !e.children.length && /vs your usual/.test(e.textContent)); if (sub) sub.insertAdjacentElement('afterend', leg); } } catch (e) { console.error(e); }
 narrow();
 }
@@ -21059,7 +21345,7 @@ if (un) { const m = un.innerText.match(/(\d+) transactions screened/), f = un.in
   const gap = [...un.children].find(x => x.getBoundingClientRect().height > 100);
   if (gap && n) { const dots = document.createElement('div'); dots.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin-top:12px';
     dots.innerHTML = Array.from({length:n}, (_, i) => `<i style="width:8px;height:8px;border-radius:50%;background:${i < k ? 'var(--red)' : 'color-mix(in srgb,var(--accent) 22%,transparent)'}"></i>`).join('');
-    const cap = document.createElement('div'); cap.style.cssText = 'font-size:10px;color:var(--text3);margin-top:6px'; cap.textContent = `Each dot is one transaction this month. Red = ${k} flagged.`;
+    const cap = document.createElement('div'); cap.style.cssText = 'font-size:10px;color:var(--text3);margin-top:6px'; cap.textContent = `Each dot is one transaction ${_ovPerWord()}. Red = ${k} flagged.`;
     gap.appendChild(dots); gap.appendChild(cap); } }
 const sg = cards.find(c => /^Savings goal/.test(c.innerText.trim()));
 if (sg) { let sp = [...sg.children].find(x => x.getBoundingClientRect().height > 60 && !x.innerText.trim());
@@ -21075,7 +21361,7 @@ if (sg) { let sp = [...sg.children].find(x => x.getBoundingClientRect().height >
 // runway: one block per month of spending the liquid cash covers
 const cf = cards.find(c => /^Cashflow and runway/.test(c.innerText.trim()));
 if (cf) { const rw = +(cf.innerText.match(/([\d.]+)mo\b/) || [0,0])[1]; const until = [...cf.querySelectorAll('*')].find(e => !e.children.length && /At this burn rate/.test(e.textContent));
-  const row = until && until.closest('div').parentElement; if (row && rw) { const mo = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+  const row = until && until.closest('div').parentElement; if (row && rw) { const mo = Array.from({ length: 12 }, (_, i) => new Date(new Date().getFullYear(), new Date().getMonth() + i, 1).toLocaleDateString('en-US', { month: 'short' })); // Dec 9 fix: blocks start at the current month (were fixed Dec..Nov)
     const box = document.createElement('div'); box.style.cssText = 'margin:14px 0 4px';
     box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:3px">${mo.map((m, i) => { const f = Math.max(0, Math.min(1, rw - i)); return `<div style="text-align:center"><div style="height:22px;border-radius:5px;background:linear-gradient(to right,var(--green) ${f*100}%,color-mix(in srgb,var(--green) 12%,transparent) ${f*100}%)"></div><div style="font-size:10px;color:var(--text3);margin-top:4px">${m}</div></div>`; }).join('')}</div>
       <div style="font-size:10px;color:var(--text3);margin-top:6px">Each block is one month of spending your cash can cover.</div>`;
@@ -21253,7 +21539,8 @@ function renderAnalyticsOverview() {
   // isAutoFee INCLUDED: real remittance fee expense
   // PLS #306: the donut lists exactly the entries the monthly totals counted (one rule, _countedEntries). Its own
   // copy of the conditions did not leave out the tracking copy of a reimbursable fee, which the totals do.
-  const _cnt = _countedEntries(period === 'ytd' ? _monthKeysOfYear(currentYear) : [metricMk]);
+  const _cnt = _countedEntries(period === 'ytd' ? _monthKeysOfYear(_ovYear || currentYear) : [metricMk]); // Dec 9 fix: the chosen year (Year 2026 showed 2027)
+  const _ovClosed = !!(_ovYear && _ovYear < currentYear); // his Dec 9: a finished year is a frozen wrap-up (year-end close)
   const allTxs = db.transactions.filter(t => _cnt.has(t.id));
   const expCats = {}, incCats = {};
   let expTotal = 0, incTotal = 0;
@@ -21477,19 +21764,20 @@ function renderAnalyticsOverview() {
           const liqAccts = db.accounts.filter(isLiquidAccount);
           const trend = [], _ix = _balIndex(); // PSS #317: one grouping pass for all six months
           for (let i = 5; i >= 0; i--) {
-            const eom = new Date(mY, mM-i, 0); // end of month; future dates resolve to current balance
+            const eom = _ovClosed ? new Date(_ovYear, 12 - i, 0) : new Date(mY, mM-i, 0); // end of month; future dates resolve to current balance. His Dec 9: a closed year ends at its Dec 31
             const es = `${eom.getFullYear()}-${String(eom.getMonth()+1).padStart(2,'0')}-${String(eom.getDate()).padStart(2,'0')}`;
-            let v = 0;
+            let v = 0; const _sn = es < today() ? buildFxSnapshot(es, '23:59') : null; // past month ends at their closing rate (his Dec 9)
             for (const a of liqAccts) {
               const b = getAcctBalanceAsOf(a.id, es, _ix);
-              if (b > 0) v += a.currency === disp ? b : convert(b, a.currency, disp);
+              if (b > 0) v += a.currency === disp ? b : _sn ? fromPhp(toPhp(b, a.currency, _sn), disp, _sn) : convert(b, a.currency, disp);
             }
             trend.push(v);
           }
           const onHand = trend[trend.length-1] || 0;
           const prevEom = trend.length > 1 ? trend[trend.length-2] : 0;
           const ohChg = prevEom > 0 ? ((onHand - prevEom) / prevEom * 100) : null;
-          const nWith = liqAccts.filter(a => getAcctBalance(a.id) > 0).length;
+          const _lastEs = (() => { const e = _ovClosed ? new Date(_ovYear, 12, 0) : new Date(mY, mM, 0); return `${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`; })();
+          const nWith = liqAccts.filter(a => getAcctBalanceAsOf(a.id, _lastEs, _ix) > 0).length;
           return `<div class="metric-card" style="cursor:pointer;position:relative;overflow:hidden;padding:14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between" onclick="nav('accounts')">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
             <div style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:500;letter-spacing:normal;color:var(--text3);min-width:0"><span class="kpi-ic" style="width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${_kIco('layers')}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Liquidity</span></div><!-- PSS #320 -->
@@ -21510,16 +21798,19 @@ function renderAnalyticsOverview() {
           <div style="display:inline-flex;background:var(--bg3);border-radius:var(--r-full);padding:2px;gap:2px">
             <button type="button" data-ovcat-btn="exp" class="tap-y" onclick="ovCatTog('exp')" style="border:0;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;padding:4px 12px;border-radius:var(--r-full);background:var(--bg);color:var(--text)">Expenses</button>
             <button type="button" data-ovcat-btn="inc" class="tap-y" onclick="ovCatTog('inc')" style="border:0;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;padding:4px 12px;border-radius:var(--r-full);background:transparent;color:var(--text3)">Income</button>
+            <button type="button" data-ovcat-btn="net" class="tap-y" onclick="ovCatTog('net')" style="border:0;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;padding:4px 12px;border-radius:var(--r-full);background:transparent;color:var(--text3)">Net</button>
           </div>
-          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)"><span data-ovcat="exp">${_fmtK(expTotal, disp)} · ${Object.keys(expCats).length} categories</span><span data-ovcat="inc" style="display:none">${_fmtK(incTotal, disp)} · ${Object.keys(incCats).length} sources</span></span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)"><span data-ovcat="exp">${_fmtK(expTotal, disp)} · ${Object.keys(expCats).length} categories</span><span data-ovcat="inc" style="display:none">${_fmtK(incTotal, disp)} · ${Object.keys(incCats).length} sources</span><span data-ovcat="net" style="display:none">${_ovPLRange(_ovYear, metricMk)}</span></span>
         </div>
         <div data-ovcat="exp" class="ovcat-pane">${expTotal > 0 ? buildPieChart(expCats, expTotal, 'exp', period) : `<div style="font-size:11px;color:var(--text3);padding:24px 0;text-align:center">No expenses this period</div>`}</div>
+        <div data-ovcat="net" class="ovcat-pane" style="display:none">${_ovPL(_ovYear, metricMk, incCats, incTotal, expCats, expTotal, dispCurr)}</div>
         <div data-ovcat="inc" class="ovcat-pane" style="display:none">${incTotal > 0 ? buildPieChart(incCats, incTotal, 'inc', period) : `<div style="font-size:11px;color:var(--text3);padding:24px 0;text-align:center">No income this period</div>`}</div>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--text3);border-top:1px solid var(--border);margin:12px -16px -16px;padding:6px 16px;background:var(--accent-bg);border-radius:0 0 15px 15px">
-          <span><span data-ovcat="exp">Category breakdown</span><span data-ovcat="inc" style="display:none">Income sources</span></span>
-          <span><span data-ovcat="exp" style="cursor:pointer;color:var(--accent-t);font-weight:500" onclick="setAnalyticsTab('spending')">See all</span><span data-ovcat="inc" style="display:none;cursor:pointer;color:var(--accent-t);font-weight:500" onclick="setAnalyticsTab('income')">See all</span></span>
+          <span><span data-ovcat="exp">Category breakdown</span><span data-ovcat="inc" style="display:none">Income sources</span><span data-ovcat="net" style="display:none">Income statement</span></span>
+          <span><span data-ovcat="exp" style="cursor:pointer;color:var(--accent-t);font-weight:500" onclick="setAnalyticsTab('spending')">See all</span><span data-ovcat="inc" style="display:none;cursor:pointer;color:var(--accent-t);font-weight:500" onclick="setAnalyticsTab('income')">See all</span><span data-ovcat="net" style="display:none;cursor:pointer;color:var(--accent-t);font-weight:500" onclick="setAnalyticsTab('cashflow')">See all</span></span>
         </div>
       </div>` : '';
+      if (_ovClosed || period === 'ytd') return _ovGrid([pieHtml, _ovYearKept(_ovYear || currentYear, dispCurr)].filter(Boolean)); /* his Dec 9 pick A: the current year's Year view is laid out like a closed year (year so far) */ // year-end close (his Dec 9): donut with its Net tab + every month of the year, no repeated visuals
       const budgetHtml = _ovDoor(buildBudgetRanking(metricMk, dispCurr), 'budget', 'Budget detail');
       const cashflowHtml = _ovDoor(buildCashflowRunway(metricMk, dispCurr), 'cashflow', 'Full cashflow');
       const savingsRTHtml = _ovDoor(buildSavingsSparkline(metricMk, dispCurr), 'cashflow', 'Full cashflow');
@@ -21590,7 +21881,7 @@ function renderAnalyticsOverview() {
           <div style="font-size:10px;color:var(--text3);font-weight:500">${bottomLabel}</div>
         </div>`;
       }).join('');
-      const headerLabel = period === 'ytd' ? `YTD ${currentYear}` : 'Recent months';
+      const headerLabel = period === 'ytd' ? (_ovClosed ? String(_ovYear) : `YTD ${currentYear}`) : 'Recent months'; // Dec 9 fix: Year 2026 said 'YTD 2027'
       return `<div class="card" style="margin-bottom:16px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <div style="font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.03em">${headerLabel}</div>
@@ -21599,6 +21890,12 @@ function renderAnalyticsOverview() {
         <div class="stat-month-grid">${cards}</div>
       </div>`;
     })();
+      if (_ovClosed || period === 'ytd') { const Y = String(_ovYear || currentYear);
+        return _ovSections([{ title:'Spending patterns', sub:_ovClosed ? `All of ${Y}` : `${Y} so far`, items:_ovArrange('patterns', {
+          pareto: !_ovHidden('pareto') && _ovDoor(buildParetoAnalysis(Y, dispCurr), 'spending', 'All categories'),
+          frequent: !_ovHidden('frequent') && _ovDoor(buildMostFrequent(Y, dispCurr), 'spending', 'All categories'),
+          tod: !_ovHidden('tod') && _ovDoor(buildTimeOfDayPattern(Y, dispCurr), 'dayofweek', 'Day-by-day detail'),
+          sizes: !_ovHidden('sizes') && _ovDoor(buildSpendingDistribution(Y, dispCurr), 'spending', 'All categories') }) }]); }
       return _ovSections([
         // PSS #186: a hidden card is not built at all; the rest follow his order
         { title:'Cash flow', sub:'Money in, money out, and what that points to', items:_ovArrange('cashflow', {
@@ -21713,6 +22010,48 @@ function renderAnalyticsOverview() {
 // All read existing tx data. No new fields, no new logic.
 // ════════════════════════════════════════════════════════════
 
+// his Dec 9 (year-end close): a finished year reads like an income statement. Income by source, spending by category
+// (top 6 + the rest), then net and the share kept. Same entries as the donut, so the totals match it to the centavo.
+function _ovPerWord(cap) { // Dec 9 scan: labels said 'this month' on a past month; now they name the month shown
+  const p = window._analyticsOverviewPeriod, cur = !p || p === currMonthKey() || (_anIsYear(p) && _anYear(p) === new Date().getFullYear());
+  const w = _anIsYear(p) ? (cur ? 'this year' : 'in ' + _anYear(p)) : cur ? 'this month' : 'in ' + new Date(+p.slice(0,4), +p.slice(5,7) - 1, 1).toLocaleDateString('en', { month: 'short' });
+  return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+}
+function _ovPLRange(yr, mk) { // the dates the Net tab covers; a period still running says 'so far'
+  const now = new Date(), md = d => d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+  if (yr) return yr < now.getFullYear() ? `Jan 1 to Dec 31, ${yr}` : `Jan 1 to ${md(now)}, ${yr} so far`;
+  const y = +mk.slice(0, 4), m = +mk.slice(5, 7), last = new Date(y, m, 0);
+  return mk === currMonthKey() ? `${md(new Date(y, m - 1, 1))} to ${md(now)} so far` : `${md(new Date(y, m - 1, 1))} to ${md(last)}, ${y}`;
+}
+function _ovPL(yr, mk, incCats, incTotal, expCats, expTotal, disp) {
+  const rows = (cats, n) => { const e = Object.entries(cats).sort((a, b) => b[1].total - a[1].total), top = e.slice(0, n), rest = e.slice(n).reduce((t, [, c]) => t + c.total, 0);
+    return top.map(([k, c]) => `<div class="pl-r"><span>${c.icon || ''} ${_esc(_stripIcon(k))}</span><b>${fmt(c.total, disp)}</b></div>`).join('') + (rest > 0.005 ? `<div class="pl-r"><span>Other (${e.length - n})</span><b>${fmt(rest, disp)}</b></div>` : ''); };
+  const net = incTotal - expTotal, rate = incTotal > 0 ? net / incTotal * 100 : 0, closed = yr ? yr < new Date().getFullYear() : mk < currMonthKey();
+  return `<div class="pl-pane"><div style="font-size:12px;font-weight:600;color:var(--text2)">Income statement</div>
+    <div class="pl-h">Income</div>${rows(incCats, 4)}<div class="pl-t"><span>Total income</span><b>${fmt(incTotal, disp)}</b></div>
+    <div class="pl-h">Spending</div>${rows(expCats, 6)}<div class="pl-t"><span>Total spending</span><b>${fmt(expTotal, disp)}</b></div>
+    <div class="pl-n"><span>Net</span><b style="color:${_tc(Math.abs(net) < 0.005 ? 'var(--text)' : net > 0 ? 'var(--green-t)' : 'var(--red-t)')}">${net < 0 ? '−' : ''}${fmt(Math.abs(net), disp)}</b></div>
+    <div style="font-size:10px;color:var(--text3);text-align:right;margin-top:4px">${incTotal > 0 ? `${rate.toFixed(0)}% of income kept` : 'No income in this period'}${closed ? ' · closed' : ''}</div></div>`;
+}
+// his Dec 9 (year-end close): every month of a finished year as one bar of what was kept, best and worst named.
+// It adds what no other card shows: the year's shape month to month. Numbers only on the best and worst bars.
+function _ovYearKept(yr, disp) {
+  const first = (() => { const ds = (db.transactions || []).filter(t => !t.archived && t.date).map(t => t.date); return ds.length ? ds.reduce((a, b) => a < b ? a : b).slice(0, 7) : null; })();
+  const ms = []; for (let i = 1; i <= 12; i++) { const k = `${yr}-${String(i).padStart(2, '0')}`; if (first && k < first) continue; const t = getMonthTotals(k); if (!(t.income || t.expense)) continue;
+    ms.push({ k, l: new Date(yr, i - 1, 1).toLocaleDateString('en', { month: 'short' }), n: (t.income || 0) - (t.expense || 0) }); }
+  if (!ms.length) return '';
+  const nets = ms.map(m => m.n), P = Math.max(1, ...nets), N = Math.max(P * .25, ...nets.map(n => -n)), UP = P, DN = N, H = P + N; // one scale above and below the zero line
+  const bi = nets.indexOf(Math.max(...nets)), wi = nets.indexOf(Math.min(...nets)), kt = n => Math.abs(n) < 0.005 ? 'var(--text)' : n > 0 ? 'var(--green-t)' : 'var(--red-t)';
+  const avg = nets.reduce((a, b) => a + b, 0) / nets.length, kept = ms.filter(m => m.n >= 0).length;
+  return `<div class="card ka-card ka-yr" style="display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:12px;font-weight:600;color:var(--text2)">${yr} month by month</div><div style="font-size:10px;color:var(--text3)">${ms.length > 1 ? `${ms[0].l} to ${ms[ms.length - 1].l}` : ms[0].l}</div></div>
+    <div style="font-size:10px;color:var(--text3);margin:2px 0 8px">${ms.length > 1 ? `Kept ${kept} of ${ms.length} months · tap a month to open it` : 'Tap the month to open it'}</div>
+    <div class="ka" style="--z:calc((100% - 28px) * ${(UP / H).toFixed(4)})">${ms.map((m, k) => { const n = m.n, f = Math.max(0.02, n >= 0 ? n / P : -n / N), tag = k === bi ? 'Best' : k === wi && n < 0 ? 'Worst' : k === wi ? 'Lowest' : '';
+      const v = tag ? `<span class="v" style="color:${_tc(kt(n))}">${n >= 0 ? '+' : '−'}${_fmtK(Math.abs(n), disp).replace(/^[^\d.-]+/, '')}</span>` : '', bar = `<i style="height:calc((100% - 19px) * ${f.toFixed(4)});min-height:4px;background:${n >= 0 ? 'var(--green)' : 'var(--red)'};opacity:${tag ? 1 : .55}"></i>`;
+      return `<div class="${tag ? 'now' : ''}" role="link" tabindex="0" onclick="event.stopPropagation();_anSetPeriod('${m.k}')" title="${m.l}: ${n >= 0 ? 'kept' : 'short'} ${fmt(Math.abs(n), disp)}" style="cursor:pointer"><div class="up" style="flex:${UP} 1 0">${n >= 0 ? v + bar : ''}</div><div class="dn" style="flex:${DN} 1 0">${n < 0 ? bar + v : ''}</div><span class="m">${m.l}</span></div>`; }).join('')}</div>
+    ${ms.length > 1 ? `<div class="ka-f"><div>Best · ${ms[bi].l}<b style="color:${_tc(kt(nets[bi]))}">${fmt(nets[bi], disp, true)}</b></div><div>${nets[wi] < 0 ? 'Worst' : 'Lowest'} · ${ms[wi].l}<b style="color:${_tc(kt(nets[wi]))}">${nets[wi] < 0 ? '−' : ''}${fmt(Math.abs(nets[wi]), disp)}</b></div></div>
+    <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:8px">Average ${fmt(avg, disp, true)} a month</div>` : `<div class="ka-f" style="grid-template-columns:1fr"><div style="text-align:center">${ms[0].l}${Number(yr) === new Date().getFullYear() ? ' so far' : ''}<b style="color:${_tc(kt(nets[0]))}">${fmt(nets[0], disp, true)}</b></div></div>` /* Dec 9 future proof: one month only (January) has no best, worst or average */}</div>`;
+}
 // Helper: filter txs for a given month key + display currency conversion
 // Aligned with getMonthTotals PLS rules (PSS #9, #10):
 // - PSS #9: isFeeReimbursable hidden everywhere (tracking-only shared tx)
@@ -22321,7 +22660,7 @@ function buildFixedVsDiscretionary(metricMk, dispCurr) {
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
       <div>
         <div style="font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.03em">Fixed vs discretionary${_infoBtn('fixed')}</div>
-        <div style="font-size:10px;color:var(--text3);margin-top:2px">${discPct.toFixed(0)}% controllable this month</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px">${discPct.toFixed(0)}% controllable ${_ovPerWord()}</div>
       </div>
       <div style="text-align:right">
         <div style="font-family:var(--mono);font-size:12px;font-weight:600">${_fmtK(total, dispCurr)}</div>
@@ -24505,7 +24844,11 @@ function toggleWealthGroup(key) {
 
 function renderAnalyticsWealth() {
   const disp = _displayCurrency();
-  const { assets: totalAssets, liabs: totalLiab, net: nw, assetRows, liabRows } = getNetWorth();
+  const _asOf = (window._wealthAsOf && window._wealthAsOf < today()) ? window._wealthAsOf : null;
+  const { assets: totalAssets, liabs: totalLiab, net: nw, assetRows, liabRows, snap: _wSnap } = getNetWorthAsOf(_asOf); // his Dec 9: balance sheet as of any month end
+  const _wFrom = (v, c) => fromPhp(v, c, _wSnap || undefined);
+  const _wd = _wealthDates(), _fd = d => new Date(d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: d.slice(0, 4) === String(new Date().getFullYear()) ? undefined : 'numeric' });
+  const _asOfBar = _wd.length ? `<div class="wl-asof">${[null, ..._wd].map(d => `<button type="button" class="wl-d${(d || null) === _asOf ? ' on' : ''}${d && d.endsWith('-12-31') ? ' ye' : ''}" onclick="_wealthSetAsOf(${d ? `'${d}'` : 'null'})">${d ? _fd(d) : 'Today'}</button>`).join('')}</div>` : '';
 
   // PSS #214: line icons (was a mix of emoji and a bare letter)
   const TYPE_ICONS = {
@@ -24554,7 +24897,7 @@ function renderAnalyticsWealth() {
 
         const rows = g.accounts.map((a, ai) => {
           const isLastRow = ai === g.accounts.length - 1;
-          const dispAmt = fmt(fromPhp(a.phpBal, disp), disp);
+          const dispAmt = fmt(_wFrom(a.phpBal, disp), disp);
           const rawAmt = a.bal !== undefined ? fmt(Math.abs(a.bal), a.currency) /* PLS #354: the currency's own places (yen whole, dinar 3) */ : '';
           const showRaw = a.currency && a.currency !== disp && rawAmt;
           return `<div style="display:flex;align-items:center;gap:10px;padding:8px 14px 9px 48px;background:var(--bg3);${!isLastRow?'border-bottom:0.33px solid var(--border)':''}">
@@ -24581,7 +24924,7 @@ function renderAnalyticsWealth() {
               <div style="font-size:12px;font-weight:500;color:var(--text);letter-spacing:-0.2px;line-height:1.2">${g.type}</div>
               <div style="font-size:10px;color:var(--text3);margin-top:1px;letter-spacing:-0.05px;line-height:1.2">${g.type === 'Receivable' ? `${new Set(g.accounts.map(a => a.name)).size} ${new Set(g.accounts.map(a => a.name)).size>1?'people':'person'}` : `${g.accounts.length} account${g.accounts.length>1?'s':''}`} · ${pct.toFixed(0)}%<!-- PLS #237 --></div>
             </div>
-            <div style="font-size:12px;font-family:var(--mono);font-weight:500;color:${_tc(accentColor)};letter-spacing:-0.2px;font-variant-numeric:tabular-nums;flex-shrink:0">${fmt(fromPhp(g.total,disp),disp)}</div>
+            <div style="font-size:12px;font-family:var(--mono);font-weight:500;color:${_tc(accentColor)};letter-spacing:-0.2px;font-variant-numeric:tabular-nums;flex-shrink:0">${fmt(_wFrom(g.total,disp),disp)}</div>
             <!-- iOS native chevron -->
             <svg width="7" height="11" viewBox="0 0 8 13" fill="none" style="transition:transform 0.25s cubic-bezier(.4,0,.2,1);transform:rotate(${expanded?'90':'0'}deg);flex-shrink:0;opacity:0.45">
               <path d="M1.5 1.5L6 6.5L1.5 11.5" stroke="var(--text3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -24602,12 +24945,12 @@ function renderAnalyticsWealth() {
   const nwAbs = Math.abs(nw);
   const nwSize = nwAbs > 99999999 ? 20 : 22; // PSS #127: one hero size across Analytics reports (was 22/26/30)
 
-  return `<div style="padding:0 0 40px;background:var(--bg)">
+  return `<div style="padding:0 0 40px;background:var(--bg)">${_asOfBar}
 
     <!-- Hero NW -->
     <div style="text-align:center;padding:22px 16px 18px">
-      <div style="font-size:10px;font-weight:500;color:var(--text3);margin-bottom:5px">Total net worth</div>
-      <div style="font-size:${nwSize}px;font-weight:600;color:${_tc(nwPositive?'var(--text)':'var(--red-t)')};letter-spacing:-0.6px;line-height:1.1;font-family:var(--mono);font-variant-numeric:tabular-nums"><!-- PSS #159: same letter spacing as the other Analytics heroes -->${fmt(fromPhp(nw,disp),disp)}</div>
+      <div style="font-size:10px;font-weight:500;color:var(--text3);margin-bottom:5px">${_asOf ? `Net worth as of ${new Date(_asOf + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'Total net worth'}</div>
+      <div style="font-size:${nwSize}px;font-weight:600;color:${_tc(nwPositive?'var(--text)':'var(--red-t)')};letter-spacing:-0.6px;line-height:1.1;font-family:var(--mono);font-variant-numeric:tabular-nums"><!-- PSS #159: same letter spacing as the other Analytics heroes -->${fmt(_wFrom(nw,disp),disp)}</div>
       <div style="margin-top:8px;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:${nwPositive?'rgba(52,199,89,0.15)':'rgba(255,69,58,0.15)'};border-radius:var(--r-full);font-size:10px;font-weight:600;color:${_tc(nwPositive?'var(--green-t)':'var(--red-t)')};letter-spacing:-0.05px">
         ${nwPositive?'▲':'▼'} ${(ratio).toFixed(1)}% asset ratio
       </div>
@@ -24619,11 +24962,11 @@ function renderAnalyticsWealth() {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <div>
             <div style="font-size:10px;color:var(--text3);font-weight:500;letter-spacing:-0.05px;margin-bottom:2px">Assets</div>
-            <div style="font-size:12px;font-weight:600;color:var(--green-t);letter-spacing:-0.3px;font-variant-numeric:tabular-nums;font-family:var(--mono)">${fmt(fromPhp(totalAssets,disp),disp)}</div>
+            <div style="font-size:12px;font-weight:600;color:var(--green-t);letter-spacing:-0.3px;font-variant-numeric:tabular-nums;font-family:var(--mono)">${fmt(_wFrom(totalAssets,disp),disp)}</div>
           </div>
           <div style="text-align:right">
             <div style="font-size:10px;color:var(--text3);font-weight:500;letter-spacing:-0.05px;margin-bottom:2px">Liabilities</div>
-            <div style="font-size:12px;font-weight:600;color:${_tc(totalLiab<0?'var(--red-t)':'var(--text3)')};letter-spacing:-0.3px;font-variant-numeric:tabular-nums;font-family:var(--mono)">${fmt(fromPhp(Math.abs(totalLiab),disp),disp)}</div>
+            <div style="font-size:12px;font-weight:600;color:${_tc(totalLiab<0?'var(--red-t)':'var(--text3)')};letter-spacing:-0.3px;font-variant-numeric:tabular-nums;font-family:var(--mono)">${fmt(_wFrom(Math.abs(totalLiab),disp),disp)}</div>
           </div>
         </div>
         <div style="display:flex;height:6px;border-radius:var(--r-full);overflow:hidden;background:var(--bg4);gap:2px">
@@ -24633,6 +24976,8 @@ function renderAnalyticsWealth() {
       </div>
     </div>
 
+    ${_asOf ? `<div style="font-size:10px;color:var(--text3);text-align:center;margin:-14px 16px 18px">${_asOf.endsWith('-12-31') ? 'Year-end close. ' : ''}Other currencies at the closing rate of that day${_wSnap && Object.keys(_wSnap).length ? ' (' + Object.entries(_wSnap).filter(([c]) => (db.accounts || []).some(a => !a.archived && a.currency === c)).map(([c, r]) => `1 ${c} = ${fmtRate(r)} ${_homeBase()}`).join(', ') /* Dec 9 check: PLS #354, rates in full (₱13.29 hid 13.286929; $0.02 hid 0.0174) */ + ')' : ''}. This view does not change later.</div>` : ''}
+    ${_nwBridgeCard(_asOf, disp)}
     <!-- Assets section -->
     <div style="padding:0 12px;margin-bottom:22px">
       <div style="font-size:11px;font-weight:500;color:var(--text3);margin:0 14px 6px;padding:0">Assets · ${assetGroups.length}</div>
@@ -26874,7 +27219,7 @@ function confirmAddFxHistory(currency) {
   if (!db.fxHistory[currency]) db.fxHistory[currency] = [];
   // PLS #82: stamp time automatically — covers txs going forward from this moment
   db.fxHistory[currency].push({ date, time: nowTime(), rate, source: 'manual' });
-  if (db.fxHistory[currency].length > 500) db.fxHistory[currency] = db.fxHistory[currency].slice(-500);
+  if (db.fxHistory[currency].length > 5000) db.fxHistory[currency] = db.fxHistory[currency].slice(-5000); // Dec 9: 500 could drop the rates old years are read at
   // Update current rate if this is the latest date
   const sorted = db.fxHistory[currency].slice().sort((a,b)=>_fxKey(b.date, b.time).localeCompare(_fxKey(a.date, a.time))); // PLS #252: time too
   db.fxRates[currency] = sorted[0].rate;
@@ -27383,7 +27728,7 @@ function _bgtMonthRoll() {
   for (const b of (db.budgets || [])) {
     b.monthPlans = b.monthPlans || {};
     if (!b.planMonth) { // first run of #208: freeze every earlier month with today's plan, start tracking this month
-      const first = (typeof _firstDataMk === 'function' && _firstDataMk()) || cur;
+      const first = b.startMonth || (typeof _firstDataMk === 'function' && _firstDataMk()) || cur;
       for (let m = first; m < cur; m = _mkAdd(m, 1)) if (!b.monthPlans[m]) b.monthPlans[m] = { alloc: _bgtClone(b.allocations), limit: b.limit };
       b.planMonth = cur; changed = true; continue;
     }
@@ -27519,7 +27864,11 @@ function _wtsBudget(b, now) {
     // -- PSS #204 v4 -- (his ask Dec 4: "hindi maging vague") every tip names the amount in its row, not just "over plan"
     if (needs.has(k)) { out.offKeys.push(b.id + ':' + k); out.tips.push({ kind: 'over', save: 0, overAmt: Math.max(0, spent - p), ico: getCategoryDisplay(k)?.icon || '•', title: `${_wtsCatName(k)} · ${spent > p ? `${money(spent - p)} over plan` : `heading to ${money(proj)}, plan ${money(p)}`}`, eq: `${money(spent)} so far, plan was ${money(p)}.`, sub: `This one is a need, so the plan is likely too tight. At this pace the month ends near ${money(proj)}; plan about that next month.` }); continue; }
     if (n < 3 || d < 1) { if (over) out.offKeys.push(b.id + ':' + k); if (over) out.tips.push({ kind: 'over', save: 0, overAmt: spent - p, ico: getCategoryDisplay(k)?.icon || '•', title: `${_wtsCatName(k)} · ${money(spent - p)} over plan`, eq: `${money(spent)} so far, plan was ${money(p)}.`, sub: left > 0 ? `Only ${n} ${n === 1 ? 'entry' : 'entries'} this month, so it's a few big buys. Hold the next one until ${_wtsMonthName(_mkAdd(mk, 1), true)}.` : '' }); continue; }
-    const avg = spent / n, skip = left >= 4 ? 2 : 1, save = avg * skip;
+    // his Dec 9 (PLS #295): on a trip day, no 'skip it' advice; the row only says it is over plan. After the trip, the
+    // usual cost per time comes from the normal days only, so trip prices don't inflate what skipping saves.
+    if (_isVacDay(today())) { if (over) { out.offKeys.push(b.id + ':' + k); out.tips.push({ kind: 'over', save: 0, overAmt: spent - p, ico: getCategoryDisplay(k)?.icon || '•', title: `${_wtsCatName(k)} · ${money(spent - p)} over plan`, eq: '', sub: `Trip days count here too.` }); } continue; }
+    const _nt = txs.filter(t => !_isVacDay(t.date)), _ntS = _nt.reduce((s2, t) => s2 + _wtsAmt(t), 0);
+    const avg = _nt.length >= 3 ? _ntS / _nt.length : spent / n, skip = left >= 4 ? 2 : 1, save = avg * skip;
     let sub = `${money(spent)} so far, plan was ${money(p)}.`;
     const late = txs.filter(t => +(t.time || '12').slice(0,2) >= 17).reduce((s, t) => s + _wtsAmt(t), 0);
     if (spent > 0 && late / spent >= 0.6) sub += ` ${Math.round(late / spent * 100)}% of it went after 5 PM.`;
@@ -27666,19 +28015,19 @@ function _vxPaceCard(x) {
   _wtsTxs(cur, x.mk + '-01', _wtsMonthEnd(x.mk)).forEach(t => { const dd = +t.date.slice(8, 10); if (dd >= 1 && dd <= d) day[dd] += _wtsAmt(t); });
   const raw = day.reduce((s, v) => s + v, 0), k = raw > 0 ? x.spent / raw : 1, cum = [0]; // the line ends on the budget's own total
   for (let i = 1; i <= d; i++) cum[i] = cum[i - 1] + day[i] * k;
-  const VW = 340, VH = 130, L = 6, R = VW - 80, T = 14, B = VH - 20, ymax = Math.max(x.lim, x.pace, x.spent, 0.01) * 1.08;
+  const VW = 340, VH = 130, L = 6, R = VW - (x.past ? 8 : 80), T = 14, B = VH - 20, ymax = Math.max(x.lim, x.pace, x.spent, 0.01) * 1.08;
   const X = i => L + (R - L) * i / dim, Y = v => B - (B - T) * v / ymax;
   const pts = cum.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
   const area = `M${X(0)},${Y(0)} L${pts.join(' L')} L${X(d)},${B} Z`;
   const over = x.spent - x.lim, endOver = x.pace > x.lim, pc = endOver ? '#dc2626' : 'var(--green)', id = 'vxg' + String(x.b.id).replace(/\W/g, '');
-  const pl = _bgtPlan(x.b, x.mk), sp = _bgtSpent(x.b, x.mk), trip = _vacSoFar();
+  const pl = _bgtPlan(x.b, x.mk), sp = _bgtSpent(x.b, x.mk), trip = x.past ? false : _vacSoFar();
   const drv = Object.keys(pl.alloc).map(k => ({ k, d: (sp.byCat[k] || 0) - (parseFloat(pl.alloc[k]) || 0) })).filter(o => o.d > 0.005).sort((a, b) => b.d - a.d);
   const top = x.tips.filter(t => t.kind === 'skip').sort((a, b) => b.save - a.save)[0];
-  const act = top && dl > 0 && !trip ? `Skip ${_esc(_wtsCatName(top.key))} ${dl >= 4 ? 2 : 1} ${dl >= 4 ? 'times' : 'time'} and you finish near <b>${money(x.pace - top.save)}</b> instead of ${money(x.pace)}.`
+  const act = x.past ? (over > 0 ? `Finished <b>${money(over)}</b> over the plan.` : `Finished inside the plan with <b>${money(-over)}</b> to spare.`) : top && dl > 0 && !trip ? `Skip ${_esc(_wtsCatName(top.key))} ${dl >= 4 ? 2 : 1} ${dl >= 4 ? 'times' : 'time'} and you finish near <b>${money(x.pace - top.save)}</b> instead of ${money(x.pace)}.`
     : over <= 0 && dl > 0 ? `Keep under <b>${money(-over / dl)}</b> a day to finish inside the plan.` : trip ? `Trip days are in this month, so the pace runs high.` : '';
   const mn = _wtsMonthName(x.mk), showEnd = dl > 0 && !trip;
   return `<div class="vx-card"><div class="vx-top"><div><div class="vx-k">${getFlag(x.b.location)} ${_esc(x.b.location)}</div><div class="vx-big">${money(x.spent)}</div><div class="vx-k">spent of ${money(x.lim)} plan</div></div>
-    <span class="vx-pill ${over > 0 ? 'r' : 'g'}">${over > 0 ? `${money(over)} over` : `${money(-over / Math.max(1, dl))} a day left`}</span></div>
+    <span class="vx-pill ${over > 0 ? 'r' : 'g'}">${over > 0 ? `${money(over)} over` : x.past ? `${money(-over)} under` : `${money(-over / Math.max(1, dl))} a day left`}</span></div>
    <svg class="vx-chart" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${_esc(`Spent ${money(x.spent)} by ${mn} ${d}, plan ${money(x.lim)}${showEnd ? `, about ${money(x.pace)} by ${mn} ${dim} at this pace` : ''}`)}">
     <defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
     <clipPath id="${id}c"><rect x="0" y="0" width="${VW}" height="${Y(x.lim).toFixed(1)}"/></clipPath></defs>
@@ -27693,12 +28042,69 @@ function _vxPaceCard(x) {
     <text x="${R + 6}" y="${Y(x.pace) + 4}" font-size="10.5" font-weight="700" fill="${endOver ? 'var(--red-t)' : 'var(--green-t)'}">~${money(x.pace)}</text>` : ''}
     <line x1="${X(d)}" y1="${T - 4}" x2="${X(d)}" y2="${B}" stroke="var(--text3)" stroke-opacity=".5" stroke-width="1" stroke-dasharray="1 3"/>
     <circle cx="${X(d)}" cy="${Y(x.spent)}" r="4.5" fill="var(--bg2)" stroke="${over > 0 ? '#dc2626' : 'var(--accent)'}" stroke-width="2.4"/>
-    <text x="${X(d)}" y="${T - 6}" font-size="10" text-anchor="middle" fill="var(--text3)">Today</text>
+    ${x.past ? '' : `<text x="${X(d)}" y="${T - 6}" font-size="10" text-anchor="middle" fill="var(--text3)">Today</text>`}
     <text x="${X(0)}" y="${VH - 4}" font-size="10" fill="var(--text3)">${mn} 1</text>
     <text x="${X(dim)}" y="${VH - 4}" font-size="10" text-anchor="end" fill="var(--text3)">${mn} ${dim}</text>
    </svg>
    ${drv.length ? `<div class="vx-chips">${drv.slice(0, 4).map(o => `<span class="vx-chip">${_esc(_wtsCatName(o.k))} <b>+${money(o.d)}</b></span>`).join('')}${drv.length > 4 ? `<span class="vx-chip">and ${drv.length - 4} more</span>` : ''}</div>` : ''}
    ${act ? `<div class="vx-act">${act}</div>` : ''}</div>`;
+}
+// his Dec 9 (year-end close #7, retrofitted into Budget pace): in a year's view, Budget pace becomes plan vs actual
+// for the whole year (variance): the running total spent against the running total planned, month by month, which
+// categories went over across the year, and in how many months. Same card as the month's pace; nothing new to learn.
+function _vxYearPaceCard(b, Y) {
+  const cur = b.currency, money = v => fmt(v, cur), cm = currMonthKey(), isNow = Y === Number(cm.slice(0, 4));
+  const first = (db.transactions || []).filter(t => !t.archived && t.date && t.currency === cur && _isSpendEntry(t)).reduce((m, t) => !m || t.date < m ? t.date : m, null);
+  if (!first || first.slice(0, 4) > String(Y)) return '';
+  const ms = []; for (let m = 1; m <= 12; m++) { const k = `${Y}-${String(m).padStart(2, '0')}`; if (k < first.slice(0, 7) || k > cm || (b.startMonth && k < b.startMonth) || (!b.active && (!(b.monthPlans && b.monthPlans[k]) || (b.offFrom && k >= b.offFrom)))) continue;
+    const pl = _bgtPlan(b, k), sp = _bgtSpent(b, k); ms.push({ k, plan: Number(pl.limit) || 0, spent: sp.total || 0, alloc: pl.alloc || {}, byCat: sp.byCat || {}, outside: Object.values(sp.outside || {}).reduce((a, v) => a + v, 0) }); }
+  if (!ms.length) return '';
+  const P = ms.reduce((a, m) => a + m.plan, 0), S = ms.reduce((a, m) => a + m.spent, 0), over = S - P, done = ms.filter(m => m.k < cm || !isNow);
+  const cat = {}; ms.forEach(m => Object.keys(m.alloc).forEach(k => { cat[k] = (cat[k] || 0) + (m.byCat[k] || 0) - (parseFloat(m.alloc[k]) || 0); }));
+  const outT = ms.reduce((a, m) => a + m.outside, 0); if (outT > 0.005) cat['__out'] = outT; // spending in categories the plan never had
+  const drv = Object.entries(cat).filter(([, d]) => d > 0.005).sort((a, b) => b[1] - a[1]), cn = k => k === '__out' ? 'Not in the plan' : _esc(_wtsCatName(k));
+  const overM = done.filter(m => m.spent > m.plan + 0.005), nm = k => _wtsMonthName(k);
+  // chart: running totals, one point per month end
+  const n = ms.length, VW = 340, VH = 130, L = 6, R = VW - 80, T = 14, B = VH - 20; let cp = 0, cs = 0; const cP = [0], cS = [0];
+  ms.forEach(m => { cp += m.plan; cs += m.spent; cP.push(cp); cS.push(cs); });
+  const proj = isNow && done.length && Number(cm.slice(5, 7)) < 12 ? cs + (done.reduce((a, m) => a + m.spent, 0) / done.length) * (12 - Number(cm.slice(5, 7))) : null, endPlan = isNow ? cp + ms[ms.length - 1].plan * (12 - Number(cm.slice(5, 7))) : cp;
+  const ymax = Math.max(cp, cs, proj || 0, endPlan, 0.01) * 1.08, slots = isNow ? n + (12 - Number(cm.slice(5, 7))) : n;
+  const X = i => L + (R - L) * i / Math.max(1, slots), Yp = v => B - (B - T) * v / ymax, id = 'vxy' + String(b.id).replace(/\W/g, '');
+  const ptsS = cS.map((v, i) => `${X(i).toFixed(1)},${Yp(v).toFixed(1)}`), ptsP = cP.map((v, i) => `${X(i).toFixed(1)},${Yp(v).toFixed(1)}`);
+  const pc = over > 0 ? '#dc2626' : 'var(--green)';
+  const act = overM.length ? `Over plan in ${overM.length} of ${done.length} ${done.length === 1 ? 'month' : 'months'} (${overM.map(m => nm(m.k)).join(', ')}).${drv.length ? (drv[0][0] === '__out' ? ' Most of the extra went to categories not in the plan.' : ` ${cn(drv[0][0])} went over the most.`) : ''}`
+    : done.length ? `Inside the plan every month (${done.length}).` : '';
+  return `<div class="vx-card"><div class="vx-top"><div><div class="vx-k">${getFlag(b.location)} ${_esc(b.location)} · ${isNow ? `${Y} so far` : Y}</div><div class="vx-big">${money(S)}</div><div class="vx-k">spent of ${money(P)} planned</div></div>
+    <span class="vx-pill ${over > 0 ? 'r' : 'g'}">${money(Math.abs(over))} ${over > 0 ? 'over' : 'under'}</span></div>
+   <svg class="vx-chart" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${_esc(`${Y}: spent ${money(S)} against ${money(P)} planned`)}">
+    <defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    <polyline points="${ptsP.join(' ')}" fill="none" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="${X(n) + 6}" y="${Yp(cp) + 4}" font-size="10" fill="var(--text2)">Plan</text>
+    <path d="M${X(0)},${Yp(0)} L${ptsS.join(' L')} L${X(n)},${B} Z" fill="url(#${id}a)"/>
+    <polyline points="${ptsS.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${cS.slice(1).map((v, i) => ms[i].spent > ms[i].plan + 0.005 && (ms[i].k < cm || !isNow) ? `<circle cx="${X(i + 1)}" cy="${Yp(v)}" r="3" fill="#dc2626"/>` : '').join('')}
+    ${proj != null ? `<line x1="${X(n)}" y1="${Yp(cs)}" x2="${X(slots)}" y2="${Yp(proj)}" stroke="${proj > endPlan ? '#dc2626' : 'var(--green)'}" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${X(slots)}" cy="${Yp(proj)}" r="4" fill="${proj > endPlan ? '#dc2626' : 'var(--green)'}"/><text x="${R + 6}" y="${Yp(proj) + 4}" font-size="10.5" font-weight="700" fill="${proj > endPlan ? 'var(--red-t)' : 'var(--green-t)'}">~${money(proj)}</text>`
+      : `<circle cx="${X(n)}" cy="${Yp(cs)}" r="4.5" fill="var(--bg2)" stroke="${pc}" stroke-width="2.4"/><text x="${R + 6}" y="${Yp(cs) + 4}" font-size="10.5" font-weight="700" fill="${over > 0 ? 'var(--red-t)' : 'var(--green-t)'}">${money(cs)}</text>`}
+    <text x="${X(0)}" y="${VH - 4}" font-size="10" fill="var(--text3)">${nm(ms[0].k)}</text>
+    <text x="${X(slots)}" y="${VH - 4}" font-size="10" text-anchor="end" fill="var(--text3)">Dec</text>
+   </svg>
+   ${drv.length ? `<div class="vx-chips">${drv.slice(0, 4).map(([k, d]) => `<span class="vx-chip">${cn(k)} <b>+${money(d)}</b></span>`).join('')}${drv.length > 4 ? `<span class="vx-chip">and ${drv.length - 4} more</span>` : ''}</div>` : ''}
+   ${act ? `<div class="vx-act">${act}</div>` : ''}</div>`;
+}
+// his Dec 9: a past month gets the same Budget pace card as a finished recap (the whole month, no projection)
+function _vxBudgetsFor(mks) { // active budgets, plus ones switched off later that had a plan in those months
+  return (db.budgets || []).filter(b => (b.active || mks.some(k => b.monthPlans && b.monthPlans[k] && !(b.offFrom && k >= b.offFrom))) && !(b.startMonth && mks.every(k => k < b.startMonth)))
+    .sort((a, b) => (b.currency === _homeBase()) - (a.currency === _homeBase())); }
+function _vxMonthPaceHTML(mk) {
+  const dim = new Date(Number(mk.slice(0, 4)), Number(mk.slice(5, 7)), 0).getDate();
+  let cards = ''; try { cards = _vxBudgetsFor([mk]).map(b => {
+    const pl = _bgtPlan(b, mk), sp = _bgtSpent(b, mk); if (!(sp.total > 0)) return '';
+    return _vxPaceCard({ b, mk, d: dim, dim, daysLeft: 0, spent: sp.total, lim: Number(pl.limit) || 0, perDay: sp.total / dim, pace: sp.total, tips: [], past: true }); }).join(''); } catch (e) { console.warn('Month pace failed:', e); }
+  return cards ? `<div class="wts vx-pace"><div class="vx-sec"><span>Budget pace · how it ended</span><span>${_wtsMonthName(mk, true)}</span></div><div class="vx-pair">${cards}</div></div>` : '';
+}
+function _vxYearPaceHTML(Y) {
+  let cards = ''; try { cards = _vxBudgetsFor(Array.from({ length: 12 }, (_, i) => `${Y}-${String(i + 1).padStart(2, '0')}`)).map(b => _vxYearPaceCard(b, Y)).join(''); } catch (e) { console.warn('Year pace failed:', e); }
+  return cards ? `<div class="wts vx-pace"><div class="vx-sec"><span>Budget pace · plan vs actual</span><span>${Y}</span></div><div class="vx-pair">${cards}</div></div>` : '';
 }
 function _wtsStatsHTML() { return window._wtsStatsLast || ''; }
 function _wtsHTML(inSheet) {
@@ -27752,7 +28158,7 @@ function _wtsHTML(inSheet) {
     <div class="vx-leg">${seg.map(o => `<span><i style="background:${o.c}"></i>${_esc(o.n)} <b>${fmt(_inDisplay(o.v), dc)}</b></span>`).join('')}</div></div></div>` : '';
   return `<div class="wts${inSheet ? ' open wts-in' : ''}" id="wts">
     ${inSheet ? '' : `<div class="vx-sec"><span>${nT ? `Ways to save · ${nT}` : 'Ways to save'}</span><span>${w.early ? 'Over plan so far' : `${dl} ${dl === 1 ? 'day' : 'days'} left`}</span></div>`}
-    <div class="vx-card vx-save">${hero}
+    <div class="vx-card vx-save">${hero}${(() => { const td = today(), vl = _vacList(), v = vl.find(x => x.from <= td && x.to >= td); let end = v ? v.to : ''; for (let g = true; g && v;) { g = false; for (const x of vl) { const nx = new Date(end + 'T12:00'); nx.setDate(nx.getDate() + 1); if (x.from <= localDate(nx) && x.to > end) { end = x.to; g = true; } } } /* trips that overlap or run back to back read as one */ return v ? `<div class="vx-trip">${_ico('plane', 14)} On a trip until ${new Date(end + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}. Skip tips rest until you are back.</div>` : ''; })()}
     ${nT ? `<div class="vx-list${hero ? '' : ' nh'}">${tips.map(row).join('')}</div>${nT > 8 && !inSheet ? `<button type="button" class="vx-more" onclick="const s=document.getElementById('wts');s.classList.toggle('open');this.textContent=s.classList.contains('open')?'Show fewer':'See all ${nT}'">See all ${nT}</button>` : ''}` : ''}
     ${w.soon.length ? `<div class="vx-note">Coming up: ${_esc(w.soon.join(', '))}, usually around this date.</div>` : ''}</div>
   </div>`;
@@ -28452,7 +28858,7 @@ function confirmAiAllocate(bgtId) {
   showToast(`${Object.keys(finalAlloc).length} categories allocated`);
 }
 
-function toggleBudget(id, val) { const b=db.budgets.find(x=>x.id===id); if(b){b.active=val;saveDBWithSync();} }
+function toggleBudget(id, val) { const b=db.budgets.find(x=>x.id===id); if(b){b.active=val; if (val) delete b.offFrom; else b.offFrom = currMonthKey(); /* his Dec 9: recaps keep it only for the months it was on */ saveDBWithSync();} }
 function updateBudgetLimit(id, val, el) { const b=db.budgets.find(x=>x.id===id); if(b){ const v=roundMoney(parseFloat(val), b.currency); if(!(v>0)){ showToast('Enter a valid limit'); if(el) el.value=b.limit; return; } b.limit=v; /* PLS #325: whole centavos */ saveDBWithSync(); } }
 
 function openAddBudget() {
@@ -28475,7 +28881,7 @@ function saveAddBudget() {
   const loc = document.getElementById('nb-loc')?.value?.trim();
   const limit = roundMoney(parseFloat(document.getElementById('nb-limit')?.value), document.getElementById('nb-curr')?.value || _homeBase()); // PLS #327, #333: the currency's own decimals
   if (!loc || !(limit > 0)) { showToast('Enter location and a valid limit'); return; }
-  db.budgets.push({ id:'bgt-'+genId(), location:loc, currency:document.getElementById('nb-curr')?.value||_homeBase(), limit, active:true });
+  db.budgets.push({ id:'bgt-'+genId(), location:loc, currency:document.getElementById('nb-curr')?.value||_homeBase(), limit, active:true, startMonth: currMonthKey() }); // his Dec 9: a new budget has no plan for the months before it
   saveDBWithSync(); closeDlg(); if (currentPage === 'analytics') renderAnalytics(); else renderPlanning(); showToast('Budget added');
 }
 
@@ -30668,20 +31074,15 @@ function ensureDriveToken(callback, silent=false) {
   }
   // Silent: no window may ask for anything. Where the browser or Google refuses, the amber dot asks for one tap (#183).
   const _quietFail = (why) => { console.warn('Silent token refresh failed:', why); _syncNeedsTap = true; setSyncStatus(_syncIsUnsynced() ? 'unsaved' : 'signin'); }; // PLS #215 / #216
-  const silentClient = google.accounts.oauth2.initTokenClient({
-    client_id: GDRIVE_CLIENT_ID,
-    scope: GDRIVE_SCOPES,
-    prompt: 'none',
-    hint: _driveHint(), // PLS #224: was db.settings.googleDriveEmail, which held the word "Connected"
-    error_callback: (err) => _quietFail(err && err.type),
-    callback: (tokenResponse) => {
-      if (tokenResponse.error) { _quietFail(tokenResponse.error); return; }
-      saveDriveToken(tokenResponse.access_token, tokenResponse.expires_in);
-      _gdriveTokenClient = silentClient;
-      callback();
-    }
-  });
-  silentClient.requestAccessToken();
+  // his Dec 9 (pick A): no Google window opens on its own any more (a quiet renewal still flashed one). The app asks first
+  // with its own pop-up, once per expired sign-in; Google's window opens only when he taps Sign in.
+  _quietFail('expired'); _driveReloginAsk();
+}
+function _driveReloginAsk() {
+  if (window._reloginAsked || document.querySelector('#dlg-overlay.open, #gen-overlay.open, #gen2-overlay.open, #add-overlay.open')) return; // once per expired sign-in; never on top of another pop-up or an open form (Dec 9 check: forms count too)
+  window._reloginAsked = true; window._rvPending = 'dlg';
+  openDlg('Sign in to Google again', `<div class="dlg-ask">Your Google Drive sign-in has expired (it lasts about an hour). Sign in again so your changes keep syncing. Everything stays saved on this device in the meantime.</div>`,
+    `<button class="btn btn-primary" onclick="closeDlg();ensureDriveToken(() => syncNow({}), false)">Sign in</button>`);
 }
 // PLS #225: Google refused the saved sign-in. Plain words, since other Drive screens show the message as is
 function _driveAuthErr() { const e = new Error('Google sign-in expired, sign in again'); e.driveAuth = true; return e; }
@@ -31355,6 +31756,9 @@ function _syncMerge3(base, mine, theirs, path, out) {
   // titles he could not read) Insights notes are made by the app and rebuilt on every run, so they are never asked:
   // the newer run is kept.
   if (p === 'settings.aiInsights') { const lr = v => (v && v.lastRun) || ''; return lr(theirs) >= lr(mine) ? theirs : mine; }
+  // Dec 9 check: a year's review is recorded by the app the first time it opens after the year closes; two devices that
+  // each recorded it keep the earlier one (it is never asked, like Insights notes)
+  if (/^yearClose\.\d{4}$/.test(p) && _syncIsObj(mine) && _syncIsObj(theirs)) return (mine.date || '') <= (theirs.date || '') ? mine : theirs;
   if (_syncEq(mine, base)) return theirs;                    // only the other device changed it
   if (_syncEq(theirs, base)) return mine;                    // only this device changed it
   if (typeof mine === 'number' && typeof theirs === 'number' && !(out.noDelta && out.noDelta.has(p)) && (_SYNC_DELTA.some(r => r.test(p)) || out.deltaPaths.has(p))) {   // before "same on both": 50 paid on each device is two payments, not one
@@ -34259,6 +34663,57 @@ function _insAttentionItems(alerts, insights) {
   const rank = { red:0, amber:1, grey:2 };
   return out.sort((x,y) => rank[x.sev] - rank[y.sev]);
 }
+// his Dec 9 (year-end close #6): a short review list before a year closes, like a checklist before signing off a
+// drawing. Shown in Insights from Dec 15 to Jan 31 (the year closes Feb 1, #4) and always in that year's Year view.
+// Only what no other screen already says: entries with no category, months whose Why it changed is not matched,
+// money still owed from that year (oldest first, how long it has been open) and accounts not compared with the bank.
+function _closeYearFor() { const n = new Date(), y = n.getFullYear(); return n.getMonth() === 11 && n.getDate() >= 15 ? y : n.getMonth() === 0 ? y - 1 : null; }
+function _closeChecks(Y) {
+  const end = `${Y}-12-31`, td = today(), cap = end < td ? end : td, out = [], dd = s => new Date(s + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+  const age = d => Math.max(0, Math.round((new Date(td + 'T12:00') - new Date(d + 'T12:00')) / 864e5)), H = _homeBase(), dc = _displayCurrency();
+  const mks = []; for (let m = 1; m <= 12; m++) { const k = `${Y}-${String(m).padStart(2, '0')}`; if (k <= td.slice(0, 7)) mks.push(k); }
+  // 1 every counted entry has a category
+  const cnt = _countedEntries(mks), unc = db.transactions.filter(t => cnt.has(t.id) && !(t.isLoanSettlementGain || t.isLoanSettlementLoss || t.isReimbSettlementGain || t.isReimbSettlementLoss || t.isInvestmentReturn || t.isAutoForex || t.type === 'correction')
+    && (!t.categoryId || getCategoryDisplay(t.categoryId).orphan));
+  out.push({ ok: !unc.length, t: unc.length ? `${unc.length} ${unc.length === 1 ? 'entry has' : 'entries have'} no category` : 'Every entry has a category', s: unc.length ? 'They sit in Uncategorized in the Net tab' : '', go: `nav('transactions')` });
+  // 2 every month end matched (#3)
+  const ends = _wealthDates().filter(d => d.startsWith(Y + '-') && d <= cap), bad = ends.filter(d => { const b = _nwBridge(d); return b && Math.abs(b.gap) >= Math.max(1, Math.abs(b.end) * 0.001); });
+  out.push({ ok: !bad.length, t: bad.length ? `${bad.length} ${bad.length === 1 ? 'month does' : 'months do'} not match` : `Every month matched (${ends.length})`, s: bad.length ? 'Why it changed in Wealth: ' + bad.map(d => dd(d).replace(/ \d+,/, '')).join(', ') : 'Why it changed in Wealth', go: `_wealthSetAsOf('${bad[0] || ends[0] || ''}');nav('analytics');setAnalyticsTab('wealth')` });
+  // 3 / 4 money still owed from that year
+  const owed = (dir) => { const r = []; for (const l of (db.loans[dir] || [])) { const rem = l.settled ? 0 : Number(l.remaining ?? l.amount) || 0; if (rem > 0.005 && (l.date || '') <= end) r.push({ who: l.personName, d: l.date, v: loanHomeValue(l) }); }
+    if (dir === 'lent') for (const t of db.transactions) { if (t.type !== 'shared' || t.archived || t.settled || t.isFeeReimbursable || (t.date || '') > end) continue;
+      for (const p of (t.persons || [])) { const paid = (t.paidSoFar && typeof t.paidSoFar === 'object') ? Number(t.paidSoFar[p.name]) || 0 : 0, o = (p.share || 0) - paid - (Number(t.writtenOff?.[p.name]) || 0); if (o > 0.005) r.push({ who: p.name, d: t.date, v: txAmtIn(o, t, H) }); } }
+    return r.sort((a, b) => a.d < b.d ? -1 : 1); };
+  for (const [dir, lab] of [['lent', 'owed to you'], ['borrowed', 'you owe']]) { const r = owed(dir), tot = r.reduce((a, x) => a + x.v, 0), ppl = new Set(r.map(x => x.who)).size;
+    out.push({ ok: !r.length, t: r.length ? `${fmt(_inDisplay(tot), dc)} ${lab} from ${Y} or before` : `Nothing ${lab} from ${Y}`, s: r.length ? `${ppl} ${ppl === 1 ? 'person' : 'people'} · oldest ${_esc(r[0].who)}, open ${age(r[0].d)} days` : '', go: dir === 'lent' ? `nav('loans')` : `nav('loans')` }); }
+  // 5 accounts compared with the bank on or after Dec 1
+  const live = db.accounts.filter(a => !a.archived && Math.abs(getAcctBalance(a.id, cap)) >= 0.005), from = `${Y}-12-01`;
+  const chk = new Set([...(db.reconciliations || []).filter(r => (r.date || '') >= from).map(r => r.acctId), ...db.transactions.filter(t => !t.archived && t.type === 'correction' && (t.date || '') >= from).map(t => t.accountId)]);
+  const n = live.filter(a => chk.has(a.id)).length;
+  out.push({ ok: n === live.length, t: `${n} of ${live.length} accounts checked against the bank`, s: n === live.length ? '' : `Reconcile each one on or after Dec 1, ${Y}`, go: `openBankRecon()` });
+  return out;
+}
+function _closeChecklistHTML(Y, fresh) {
+  const closed = Y <= _closedThrough(), n = new Date(); let c = [], rec = null;
+  // a closed year keeps the review as it stood when it closed (his Dec 9: frozen like the Dec 31 snap); Check again refreshes it
+  if (!(db.transactions || []).some(t => !t.archived && (t.date || '').startsWith(Y + '-'))) return ''; // a year with no entries has nothing to review
+  const goOf = x => x.go || ({ cat: `nav('transactions')`, match: `_wealthSetAsOf('${x.d || ''}');nav('analytics');setAnalyticsTab('wealth')`, lent: `nav('loans')`, borrowed: `nav('loans')`, bank: `openBankRecon()` })[x.k] || `nav('insights')`;
+  if (closed && !fresh && db.yearClose && db.yearClose[Y]) { rec = db.yearClose[Y]; c = (rec.checks || []).map(x => Object.assign({}, x, { go: goOf(x) })); }
+  else { try { c = _closeChecks(Y); } catch (e) { return ''; }
+    if (closed && c.length) { db.yearClose = db.yearClose || {}; rec = db.yearClose[Y] = { date: today(), checks: c.map((x, i) => ({ k: ['cat', 'match', 'lent', 'borrowed', 'bank'][i], ok: x.ok, t: x.t, s: x.s, d: (/'(\d{4}-\d{2}-\d{2})'/.exec(x.go) || [])[1] || '' })) }; /* only words and a date are kept, so a later version still opens the right page */ try { saveDB(); } catch (e) {} } }
+  if (!c.length) return '';
+  const done = c.filter(x => x.ok).length;
+  const when = closed ? `${Y} closed Feb 1, ${Y + 1}` : n.getFullYear() > Y ? `${Y} closes Feb 1` : `${Y} closes Feb 1, ${Y + 1}`;
+  const rows = c.map(x => `<div class="lp-row" onclick="${x.go}" role="link" tabindex="0">
+      <span class="pool-avatar" style="width:34px;height:34px;flex-shrink:0;background:${x.ok ? 'var(--green-bg)' : 'var(--amber-bg)'};color:${_tc(x.ok ? 'var(--green)' : 'var(--amber)')}">${_ico(x.ok ? 'check' : 'alert', 16)}</span>
+      <div style="flex:1;min-width:0"><div class="lp-name" style="white-space:normal">${x.t}</div>${x.s ? `<div class="lp-meta" style="white-space:normal">${x.s}</div>` : ''}</div><span class="lp-chev">›</span></div>`).join('');
+  return `<div class="lp-sec" style="display:flex;justify-content:space-between"><span>Year-end review · ${Y}</span><span>${done} of ${c.length} done</span></div>
+    <div class="cl-bar"><i style="width:${(done / c.length * 100).toFixed(0)}%"></i></div>
+    <div class="lp-grp" style="margin-bottom:6px">${rows}${closed ? `<div class="lp-row" onclick="_insGo('overview','Y:${Y}')" role="link" tabindex="0"><span class="pool-avatar" style="width:34px;height:34px;flex-shrink:0;background:var(--accent-bg);color:${_tc('var(--accent-t)')}">${_ico('barChart', 16)}</span><div style="flex:1;min-width:0"><div class="lp-name">${Y} in numbers</div><div class="lp-meta">Net tab and month by month in Analytics</div></div><span class="lp-chev">›</span></div>` : ''}</div>
+    <div style="font-size:10px;color:var(--text3);margin:0 14px 16px">${closed && rec ? `${when}. As recorded ${new Date(rec.date + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })} · <span role="link" tabindex="0" style="color:var(--accent-t);cursor:pointer" onclick="_closeRecheck(${Y})">Check again</span>` : `${when}. Nothing here is required; it is what an accountant would check before signing off.`}</div>`;
+}
+function _closeRecheck(Y) { if (db.yearClose) delete db.yearClose[Y]; try { saveDB(); } catch (e) {} renderInsights();
+}
 function _insNeedsAttentionHTML() {
   let items = [];
   try { items = _insAttentionItems(checkAlerts() || [], generateInsights() || []); } catch(e) {}
@@ -34297,7 +34752,8 @@ function renderInsights() {
     </div></div>`;
   const mk = _insMk || currMonthKey(), isCur = !_insMk; // PLS #184
   // PSS #131: Summary first, Needs attention right after it (injected by the renderer).
-  _insAttentionSlot = isCur ? _insNeedsAttentionHTML() : '';
+  const _cy = isCur ? _closeYearFor() : (/^Y:\d{4}$/.test(mk) ? Number(mk.slice(2)) : null); // his Dec 9 #6
+  _insAttentionSlot = (_cy ? _closeChecklistHTML(_cy) : '') + (isCur ? _insNeedsAttentionHTML() : '');
   document.getElementById('page-content').innerHTML = `<div class="tab-content-anim ins-pane">${_insMonthNav()}${renderAnalyticsAISummary(mk)}${related}</div>`;
   _psScroll(); // PSS #132
 }
@@ -34771,7 +35227,7 @@ function renderAnalyticsAISummary(mkSel) {
   const runway = burn > 0 ? cashDisp / burn : 0;
 
   // ── next month, from the shared rolling window (divides by months that actually had data) ──
-  let predNet = 0, predMonths = 0;
+  let predNet = 0, predMonths = 0; const _predKeys = []; // his Dec 9: the line names the months it used
   const _fcFloor = firstCompleteMonthKey();
   for (let i = 1; i <= ANALYSIS_MONTHS; i++) {
     const _k = mkOf(new Date(now.getFullYear(), now.getMonth()-i, 1));
@@ -34779,7 +35235,7 @@ function renderAnalyticsAISummary(mkSel) {
     const t = getMonthTotals(_k);
     // PLS #155: a forecast of next month projects usual behaviour, so one-time losses stay out
     const _us = _usualMonthSpend(_k, t); if (_us === null) continue; // PLS #295: a month that was all vacation is skipped
-    if ((t.income||0) || (t.expense||0)) { predNet += (t.income||0) - _us; predMonths++; }
+    if ((t.income||0) || (t.expense||0)) { predNet += (t.income||0) - _us; predMonths++; _predKeys.push(_k); }
   }
   predNet = predMonths > 0 ? predNet / predMonths : net;
 
@@ -34866,8 +35322,11 @@ function renderAnalyticsAISummary(mkSel) {
         _pIn += _inDisplay(toPhp(_np.amt, _np.cur)); _pDs.push(new Date(d + 'T12:00').toLocaleDateString('en',{month:'short',day:'numeric'}) + (d < today() ? ' (late)' : '')); } } } catch (e) { _pIn = 0; _pDs.length = 0; }
     const _pTxt = _pDs.length ? ` Counts ${_pDs.length === 1 ? 'the pay' : `${_pDs.length} pays`} still due ${_pDs.length > 2 ? _pDs.slice(0, -1).join(', ') + ' and ' + _pDs[_pDs.length - 1] : _pDs.join(' and ')}.` : '';
     if (income > 0) { const incEnd = income + _pIn, endKeep = incEnd - projSpend;
-      if (dayNow >= WTS_MIN_DAY && _dl > 0 && !_vacList().some(v => v.from <= today() && v.to >= mk + '-01')) P(endKeep > 0 ? 'green' : 'red', 'target', endKeep > 0 ? `About ${money(endKeep)} can go to savings` : `This pace ends ${money(endKeep)} short`,
-        (endKeep > 0 ? `What's left by ${_end} if the pace holds. You're at ${money(net)} now, ${savingsRate.toFixed(0)}% of income.` : `Unless more comes in by ${_end}. You're at ${net >= 0 ? '' : '−'}${money(net)} now.`) + _pTxt, goRep('cashflow'), { k:'sav', lab: endKeep > 0 ? 'Can go to savings' : 'Short at this pace', fig: money(Math.abs(endKeep)), inc: incEnd, proj: projSpend, keep: endKeep, sub: (net >= 0 ? `You're at ${money(net)} now${income > 0 ? `, ${savingsRate.toFixed(0)}% of income` : ''}.` : `You're ${money(-net)} past income now.`) + _pTxt }); }
+      // his Dec 8 ('bat naka project agad na 84k, dapat yung totoong income ko as of now'): the big figure is what is
+      // really kept now (income so far minus spent so far); the month-end estimate with pays still due is only the line under it
+      if (dayNow >= WTS_MIN_DAY && _dl > 0 && !_vacList().some(v => v.from <= today() && v.to >= mk + '-01')) { const _endTxt = endKeep > 0 ? `About ${money(endKeep)} by ${_end} if the pace holds.` : `This pace ends ${money(-endKeep)} short by ${_end}.`;
+        P(net >= 0 ? 'green' : 'red', 'target', net >= 0 ? `${money(net)} kept so far` : `${money(-net)} past income so far`,
+        (net >= 0 ? `${savingsRate.toFixed(0)}% of this month's income. ` : '') + _endTxt + _pTxt, goRep('cashflow'), { k:'sav', lab: net >= 0 ? 'Kept so far' : 'Past income', fig: money(Math.abs(net)), inc: income, now: net, proj: projSpend, keep: endKeep, sub: _endTxt + _pTxt }); } }
     // 5. the biggest spend, and whether it was planned
     if (topCat) { let pl = '';
       let nPl = 0; // in two budgets (two currencies) the plan line would mix them, so it says nothing then
@@ -34878,6 +35337,20 @@ function renderAnalyticsAISummary(mkSel) {
         const bigE = its[0]; if (bigE && bigE.it.amt >= topCatDisp * 0.6 && bigE.it.amt >= spend * 0.2) { const wo = spend - bigE.it.amt, vu = avg6 > 0 && dayNow >= WTS_MIN_DAY ? (wo - avg6 * monthGone) / (avg6 * monthGone) * 100 : null;
           one = ` Mostly one entry: ${bigE.t.notes ? _esc(_noteShow(bigE.t.notes)) : 'one payment'}, ${money(bigE.it.amt)}. Without it you're at ${money(wo)}${vu !== null ? `, ${pc(vu)}% ${vu < 0 ? 'under' : 'over'} your usual` : ''}.`; } } catch (e) {}
       P('accent', 'pie', `${_esc(topCat[0])} is your biggest spend`, `${money(topCatDisp)}, ${topShare.toFixed(0)}% of your spending.${nPl === 1 ? pl : ''}${one}`, goRep('spending'), { k:'top', lab:'Biggest spend', fig: money(topCatDisp), share: topShare, name: _esc(topCat[0]), sub: `${nPl === 1 ? pl : ''}${one}`.trim() }); }
+  } else if (!isYear) {
+    // -- PSS #320 -- (his Dec 9: 'hindi na apply sa previous months') a finished month gets the same tiles as this month,
+    // told as a review: plan used, income against the month before, spending against the usual, what was kept, top spend
+    try { const bl = _vxBudgetsFor([mk]).map(bb => { const pl = _bgtPlan(bb, mk), sp = _bgtSpent(bb, mk); return { bb, left: pl.limit - sp.total, lim: pl.limit }; }) /* Dec 9 check: only budgets that were on that month */.filter(x => x.lim > 0);
+      if (bl.length) P(bl.some(x => x.left < -0.005) ? 'amber' : 'green', 'wallet', 'Budgets', '', goRep('budget'), { k:'bud', lab:'Budgets', fig:'', bl, dl:0, past:true, sub:'' }); } catch (e) {}
+    const pIn = lastTot.income || 0;
+    if (income > 0 || pIn > 0) P(pIn > 0 && income < pIn ? 'grey' : 'green', 'inCircle', 'Income', '', goRep('income'), { k:'inc', lab:'Income', fig: money(income), v: income, ref: pIn, past:true,
+      sub: pIn > 0 ? `${money(Math.abs(income - pIn))} ${income >= pIn ? 'more' : 'less'} than ${_lastMon}.` : '' });
+    if (spend > 0.005) { const _tN = (() => { const vl = _vacList(); if (!vl.length) return ''; const hit = k => vl.some(v => v.from <= `${k}-31` && v.to >= `${k}-01`); return hit(mk) ? ' This month had trip days.' : hit(lastMk) ? ` ${_lastMon} had trip days.` : ''; })();
+      P('grey', 'outCircle', 'Spent', '', goRep('spending'), { k:'spd', lab:'Spent', fig: money(spend), v: spend, usual: avg6 > 0 ? avg6 : 0, avg: avg6, proj: 0, past:true,
+        sub: `${lastSpend > 0 ? `${pc(expensePct)}% ${expensePct < 0 ? 'less' : 'more'} than ${_lastMon}.` : ''}${_tN}`.trim() }); }
+    if (income > 0) P(net >= 0 ? 'green' : 'red', 'target', 'Kept', '', goRep('cashflow'), { k:'sav', lab: net >= 0 ? 'Kept' : 'Past income', fig: money(Math.abs(net)), inc: income, now: net, past:true,
+      sub: net >= 0 ? (savingsRate >= 20 ? `Above the 20% most people aim for.` : `Under the 20% most people aim for.`) : `Spending went past income.` });
+    if (topCat) P('accent', 'pie', 'Biggest spend', '', goRep('spending'), { k:'top', lab:'Biggest spend', fig: money(topCatDisp), share: topShare, name: _esc(topCat[0]), past:true, sub:'' });
   } else {
   if (_lastFull && (_lastFull.income||0) > 0 && income <= _lastFull.income) {
     P('grey', 'inCircle', `Income so far is ${pc(income / _lastFull.income * 100)}% of ${_lastMon}`, `${money(income)} of the ${money(_lastFull.income)} ${_lastMon} had in all.`, goRep('income'));
@@ -34986,9 +35459,12 @@ function renderAnalyticsAISummary(mkSel) {
   const _slice = (sh, ico) => { const r = 26, C = 2 * Math.PI * r, f = Math.min(1, sh / 100);
     return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--bg2)" stroke-width="12"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">${Math.round(sh)}%</text></svg>`; };
   const _vis = p => { const z = p.viz;
+    if (z.past) { if (z.k === 'inc') return z.ref > 0 ? [_ring(z.v, z.ref, 'var(--green)', Math.round(z.v / z.ref * 100) + '%', 'of ' + _lastMon.slice(0, 3)), `${_lastMon} had ${money(z.ref)}`] : [_ring(1, 1, 'var(--green)', '', ''), `in ${monName}`];
+      if (z.k === 'spd') return z.usual > 0 ? [_gauge(z.v / z.usual, Math.round(z.v / z.usual * 100) + '% of usual'), `usual ${money(z.usual)} a month`] : [_gauge(0, ''), `in ${monName}`];
+      if (z.k === 'sav') return [_jar(z.inc > 0 ? Math.max(0, z.now) / z.inc : 0, z.now > 0 ? Math.round(z.now / z.inc * 100) + '%' : '0%'), z.now >= 0 ? 'of income kept' : 'spent past income']; }
     if (z.k === 'inc') return z.ref > 0 ? [_ring(z.v, z.ref, 'var(--green)', Math.round(z.v / z.ref * 100) + '%', 'of ' + _lastMon.slice(0, 3)), `${_lastMon} had ${money(z.ref)}`] : [_ring(1, 1, 'var(--green)', '', ''), 'so far this month'];
     if (z.k === 'spd') return z.usual > 0 ? [_gauge(z.v / z.usual, Math.round(z.v / z.usual * 100) + '% of usual'), z.proj > 0 ? `heading to ~${money(z.proj)}` : `usual by today ${money(z.usual)}`] : [_gauge(0, ''), z.proj > 0 ? `heading to ~${money(z.proj)}` : 'so far'];
-    if (z.k === 'sav') return [_jar(z.inc > 0 ? Math.max(0, z.keep) / z.inc : 0, z.keep > 0 ? Math.round(z.keep / z.inc * 100) + '%' : '0%'), z.keep > 0 ? 'of income kept by month end' : 'spending runs past income'];
+    if (z.k === 'sav') return [_jar(z.inc > 0 ? Math.max(0, z.now) / z.inc : 0, z.now > 0 ? Math.round(z.now / z.inc * 100) + '%' : '0%'), z.now >= 0 ? 'of income kept so far' : 'spent past income so far'];
     if (z.k === 'top') return [_slice(z.share), z.name];
     return ['', '']; };
   // -- PSS #320 v3 -- (his ask Dec 4: "catchy sa nagbabasa at madaling maunawaan anong gagawin") every tile says how it
@@ -34997,26 +35473,31 @@ function renderAnalyticsAISummary(mkSel) {
   const _chip = (t, c) => `<span class="ins-chip ins-c-${c}">${t}</span>`;
   const _doLine = t => t ? `<div class="ins-do">${_ico('right', 12)}<span>${t}</span></div>` : '';
   const _act = z => {
+    if (z.past) { if (z.k === 'inc') return [z.ref > 0 ? (z.v >= z.ref ? _chip('Up', 'g') : _chip('Down', 'a')) : _chip('Earned', 'n'), ''];
+      if (z.k === 'spd') { const r = z.usual > 0 ? z.v / z.usual : 0; return [!z.usual ? _chip('Spent', 'n') : r <= 1 ? _chip('Under usual', 'g') : r <= 1.2 ? _chip('A bit over', 'a') : _chip('Over usual', 'r'), '']; }
+      if (z.k === 'sav') return [z.now >= 0 ? _chip('Saved', 'g') : _chip('Short', 'r'), ''];
+      if (z.k === 'top') return [_chip('Top spend', 'n'), `Tap to see what is in it`]; }
     if (z.k === 'inc') return [z.np && z.np.late ? _chip('Pay late', 'a') : z.ref > 0 && z.v >= z.ref ? _chip('Ahead', 'g') : _chip('On the way', 'n'), z.np ? (z.np.late ? `Pay due ${new Date(z.np.d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })} is late: hold off on savings until it's in` : `Next pay ${new Date(z.np.d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}: move your savings that same day`) : ''];
     if (z.k === 'spd') { const r = z.usual > 0 ? z.v / z.usual : 0, room = z.avg - z.v;
       return [!z.usual ? _chip('So far', 'n') : r <= 1 ? _chip('On track', 'g') : r <= 1.2 ? _chip('Watch', 'a') : _chip('Slow down', 'r'),
         !z.usual || _dLeft <= 0 ? '' : r <= 1 ? `Keep this pace to finish under your usual` : room > 0 ? `Keep under <b>${money(room / _dLeft)}</b> a day to end at your usual` : `Needs only until ${_endLbl}, you're past your usual month`]; }
-    if (z.k === 'sav') return z.keep > 0 ? [_chip('Saving', 'g'), `On ${_endLbl}, move <b>${money(z.keep)}</b> to savings`] : [_chip('Short', 'r'), `Cut <b>${money(-z.keep)}</b> by ${_endLbl} to break even`];
+    if (z.k === 'sav') return z.keep > 0 ? [_chip('Saving', 'g'), `On ${_endLbl}, move what's left to savings (about <b>${money(z.keep)}</b>)`] : [_chip('Short', 'r'), `Cut <b>${money(-z.keep)}</b> by ${_endLbl} to break even`];
     if (z.k === 'top') { const inPlan = /Within its/.test(z.sub || ''), past = /past its/.test(z.sub || ''), one = /Mostly one entry/.test(z.sub || '');
       return [one ? _chip('One-off', 'n') : past ? _chip('Over plan', 'r') : inPlan ? _chip('In plan', 'g') : _chip('Top spend', 'n'),
         one ? `A one-off, not a habit. Plan it as its own line next time` : past ? `Lower its share next month or raise its plan` : inPlan ? `Keep it inside its plan` : `Tap to see what is in it`]; }
     return ['', '']; };
-  const _batAct = (x, dl) => { const f = x.lim > 0 ? x.left / x.lim : 0;
+  const _batAct = (x, dl, past) => { const f = x.lim > 0 ? x.left / x.lim : 0;
+    if (past) return x.left < -0.005 ? `<span class="ins-chip ins-c-r">Over</span>` : `<span class="ins-chip ins-c-g">Within plan</span>`;
     return x.left < -0.005 ? `<span class="ins-chip ins-c-r">Pause</span>` : f <= 0.2 ? `<span class="ins-chip ins-c-r">Go easy</span>` : f <= 0.4 ? `<span class="ins-chip ins-c-a">Watch</span>` : `<span class="ins-chip ins-c-g">On track</span>`; };
   const _tile = p => { const [fg, bg] = _tone[p.tone] || _tone.accent, pg = _pgName[(/_insGo\('(\w+)'/.exec(p.go) || [])[1]] || '', z = p.viz;
     const sub = z.sub ?? p.sub, go = `role="link" tabindex="0" onclick="${p.go}" onkeydown="if(event.key==='Enter')this.click()"`;
     if (z.k === 'bud') { const _hb = _homeBase(); z.bl = [...z.bl].sort((a, b) => (b.bb.currency === _hb) - (a.bb.currency === _hb)); } // his rule Dec 4: home country first, it is the main one
     if (z.k === 'bud' && z.bl.length === 1) { // one budget
       const x = z.bl[0], sp = x.lim - x.left, cur = x.bb.currency, pl = _bgtPlan(x.bb, mk), sb = _bgtSpent(x.bb, mk), over = x.left < -0.005;
-      const head = `<div class="ins-th"><span class="ins-tl">${z.lab}${z.dl > 0 ? ` · ${z.dl} ${z.dl === 1 ? 'day' : 'days'} to go` : ''}</span>${_batAct(x, z.dl)}<span class="ins-gopg">${pg ? pg + ' ' : ''}›</span></div>`;
+      const head = `<div class="ins-th"><span class="ins-tl">${z.lab}${z.dl > 0 ? ` · ${z.dl} ${z.dl === 1 ? 'day' : 'days'} to go` : ''}</span>${_batAct(x, z.dl, z.past)}<span class="ins-gopg">${pg ? pg + ' ' : ''}›</span></div>`;
       const big = `<div class="ins-o1"><div class="ins-tn">${getFlag(x.bb.location)} ${_esc(x.bb.location)} budget</div><div class="ins-tf2 ins-xl" style="color:${_tc(over ? 'var(--red-t)' : 'var(--text)')}">${fmt(Math.abs(x.left), cur)}<small>${over ? ' over' : ' left'}</small></div><div class="ins-tc">${!over && z.dl > 0 ? `about ${fmt(x.left / z.dl, cur)} a day · ` : ''}${fmt(sp, cur)} of ${fmt(x.lim, cur)} spent</div></div>`;
       const usedUp = Object.keys(pl.alloc).filter(k => (parseFloat(pl.alloc[k]) || 0) > 0 && (sb.byCat[k] || 0) >= (parseFloat(pl.alloc[k]) || 0) - 0.005);
-      const doTxt = over ? `Buy needs only until ${_endLbl}` : usedUp.length ? `${usedUp.length > 2 ? usedUp.slice(0, 2).map(k => _esc(_wtsCatName(k))).join(', ') + ` and ${usedUp.length - 2} more` : usedUp.map(k => _esc(_wtsCatName(k))).join(' and ')} ${usedUp.length > 1 ? 'are' : 'is'} used up: skip ${usedUp.length > 1 ? 'them' : 'it'} until ${_endLbl}` : `Keep under ${fmt(x.left / Math.max(1, z.dl), cur)} a day`;
+      const doTxt = z.past ? (over ? `Ended ${fmt(-x.left, cur)} over plan` : `Ended with ${fmt(x.left, cur)} left`) : over ? `Buy needs only until ${_endLbl}` : usedUp.length ? `${usedUp.length > 2 ? usedUp.slice(0, 2).map(k => _esc(_wtsCatName(k))).join(', ') + ` and ${usedUp.length - 2} more` : usedUp.map(k => _esc(_wtsCatName(k))).join(' and ')} ${usedUp.length > 1 ? 'are' : 'is'} used up: skip ${usedUp.length > 1 ? 'them' : 'it'} until ${_endLbl}` : `Keep under ${fmt(x.left / Math.max(1, z.dl), cur)} a day`;
       { // his pick B (Dec 4): a phone-storage bar: what filled the plan, by category, and the space still free
         const cols = ['var(--accent)', '#f59e0b', '#14b8a6', '#3b82f6', '#ec4899', '#94a3b8'];
         const segs = Object.entries(sb.byCat).filter(([, v]) => v > 0.005).sort((a, b) => b[1] - a[1]);
@@ -35032,14 +35513,14 @@ function renderAnalyticsAISummary(mkSel) {
     if (z.k === 'bud') return `<div class="ins-tile ins-wide" ${go}><div class="ins-th"><span class="ins-tl">${z.lab}${z.dl > 0 ? ` · ${z.dl} ${z.dl === 1 ? 'day' : 'days'} to go` : ''}</span><span class="ins-gopg">${pg ? pg + ' ' : ''}›</span></div>
       <div class="ins-tanks">${z.bl.map(x => { const sp = x.lim - x.left; return `<div class="ins-tank">${_tank(x)}<div class="ins-tk"><div class="ins-tn">${getFlag(x.bb.location)} ${_esc(x.bb.location)}</div>
         <div class="ins-tf2" style="color:${_tc(x.left >= 0 ? 'var(--text)' : 'var(--red-t)')}">${fmt(Math.abs(x.left), x.bb.currency)}<small>${x.left >= 0 ? ' left' : ' over'}</small></div>
-        <div class="ins-tc">${x.left >= 0 && z.dl > 0 ? `about ${fmt(x.left / z.dl, x.bb.currency)} a day` : `${fmt(sp, x.bb.currency)} of ${fmt(x.lim, x.bb.currency)}`}</div><div style="margin-top:6px">${_batAct(x, z.dl)}</div></div></div>`; }).join('')}</div>
-      ${(() => { const ov = z.bl.filter(x => x.left < -0.005), lo = z.bl.filter(x => x.left >= 0 && x.lim > 0 && x.left / x.lim <= 0.2);
+        <div class="ins-tc">${x.left >= 0 && z.dl > 0 ? `about ${fmt(x.left / z.dl, x.bb.currency)} a day` : `${fmt(sp, x.bb.currency)} of ${fmt(x.lim, x.bb.currency)}`}</div><div style="margin-top:6px">${_batAct(x, z.dl, z.past)}</div></div></div>`; }).join('')}</div>
+      ${z.past ? '' : (() => { const ov = z.bl.filter(x => x.left < -0.005), lo = z.bl.filter(x => x.left >= 0 && x.lim > 0 && x.left / x.lim <= 0.2);
         return _doLine(ov.length ? `${ov.map(x => _esc(x.bb.location)).join(' and ')}: buy needs only until ${_endLbl}${lo.length ? `. ${lo.map(x => _esc(x.bb.location)).join(' and ')}: stay under ${lo.map(x => fmt(x.left / Math.max(1, z.dl), x.bb.currency)).join(' / ')} a day` : ''}` : lo.length ? `${lo.map(x => _esc(x.bb.location)).join(' and ')}: stay under ${lo.map(x => fmt(x.left / Math.max(1, z.dl), x.bb.currency)).join(' / ')} a day` : `All budgets on track. Keep going`); })()}
       ${sub ? `<div class="ins-ts">${sub}</div>` : ''}</div>`;
     const [svg, cap] = _vis(p);
     const [chip, todo] = _act(z);
     return `<div class="ins-tile" ${go}><div class="ins-th"><span class="ins-tl">${z.lab}</span>${chip}<span class="ins-gopg">${pg ? pg + ' ' : ''}›</span></div>
-      <div class="ins-tv"><div class="ins-tvs">${svg}</div><div class="ins-tvt"><div class="ins-tf" style="color:${_tc(p.tone === 'red' ? 'var(--red-t)' : z.k === 'sav' && z.keep > 0 ? 'var(--green-t)' : 'var(--text)')}">${z.fig}</div><div class="ins-tc">${cap}</div></div></div>
+      <div class="ins-tv"><div class="ins-tvs">${svg}</div><div class="ins-tvt"><div class="ins-tf" style="color:${_tc(p.tone === 'red' ? 'var(--red-t)' : z.k === 'sav' && z.now > 0 ? 'var(--green-t)' : 'var(--text)')}">${z.fig}</div><div class="ins-tc">${cap}</div></div></div>
       ${sub ? `<div class="ins-ts">${sub}</div>` : ''}${_doLine(todo)}</div>`; };
   const _row2 = p => { const [fg, bg] = _tone[p.tone] || _tone.accent, pg = _pgName[(/_insGo\('(\w+)'/.exec(p.go) || [])[1]] || '';
     return `<div class="ins-r2" role="link" tabindex="0" onclick="${p.go}" onkeydown="if(event.key==='Enter')this.click()"><span class="ins-ri" style="background:${bg};color:${_tc(fg)}">${_ico(p.ico, 14)}</span>
@@ -35056,15 +35537,16 @@ function renderAnalyticsAISummary(mkSel) {
     const left = daysInMth - dayNow;
     ahead.push({
       icon: 'gauge',
-      title: 'Pace so far', fig: money(projSpend), sub: `Month end at this pace · ${left} day${left===1?'':'s'} left`,
+      title: 'Projected spending', fig: money(projSpend), sub: `Month end at current pace · ${left} day${left===1?'':'s'} left`,
       body: `You're ${dayNow} days into ${monthLabel.split(' ')[0]} with ${money(expense)} spent. Keep this pace and you'll finish around <b style="font-family:var(--mono)">${money(projSpend)}</b>, with ${left} day${left===1?'':'s'} still to go.`
     });
   }
 
   ahead.push({
     icon: 'trend',
-    title: 'Next month', fig: predMonths > 0 ? money(Math.abs(predNet)) : '', figCol: predNet >= 0 ? 'var(--green-t)' : 'var(--red-t)',
-    sub: predMonths > 0 ? `${predNet >= 0 ? 'You could put aside' : 'You could fall short by'} · from your last ${predMonths} month${predMonths===1?'':'s'}` : 'Shows once a couple of months are logged',
+    title: predMonths > 0 && predNet < 0 ? 'Expected shortfall next month' : 'Expected savings next month', fig: predMonths > 0 ? money(Math.abs(predNet)) : '', figCol: predNet >= 0 ? 'var(--green-t)' : 'var(--red-t)',
+    sub: predMonths > 0 ? (() => { const _mn = k => new Date(+k.slice(0,4), +k.slice(5,7)-1, 1).toLocaleDateString('en-US', { month: 'short' }), a = _predKeys[_predKeys.length-1], b = _predKeys[0];
+      return `Average net (income minus spending), ${predMonths === 1 ? _mn(a) : `${_mn(a)} to ${_mn(b)}`}`; })() : 'Shows once a couple of months are logged',
     body: predMonths > 0
       ? `Going by your last ${predMonths} month${predMonths===1?'':'s'}, you're on track to ${predNet>=0?'put aside':'come up short by'} <b style="color:${_tc(Math.abs(predNet) < 0.005 ? 'var(--text)' : predNet >= 0 ? 'var(--green-t)' : 'var(--red-t)')};font-family:var(--mono)">${money(predNet)}</b> next month. It's an estimate, not a promise. One big expense can change it.`
       : `Once you have a couple of months logged, a projection for next month will appear here.`
@@ -35074,7 +35556,7 @@ function renderAnalyticsAISummary(mkSel) {
     const rTxt = runway >= 12 ? 'over a year' : `about ${runway.toFixed(1)} month${runway.toFixed(1) === '1.0' ? '' : 's'}`;
     ahead.push({
       icon: 'target',
-      title: 'Safety net', fig: runway >= 12 ? '12+ months' : `${runway.toFixed(1)} months`, sub: `${money(cashDisp)} in cash at ${money(burn)} a month`,
+      title: 'If pay stops', fig: runway >= 12 ? '12+ months' : `${runway.toFixed(1)} months`, sub: `${money(cashDisp)} cash at ${money(burn)} spending a month`, // his Dec 9: 'Safety net' was unclear
       body: `Your ${money(cashDisp)} in cash and wallets would cover <b>${rTxt}</b> of spending at your usual ${money(burn)} a month.${runway < 3 ? ' Most guidance suggests building this up to three months.' : ''}`
     });
   }
@@ -35097,11 +35579,11 @@ function renderAnalyticsAISummary(mkSel) {
   }
 
   // Anything with a real due date in the next 30 days, so nothing lands as a surprise.
-  const soon = [];
+  const soon = [], _toEom = daysInMth - dayNow; // his Dec 9: only what falls due before this month ends
   const inDays = ds => { if (!ds) return null; const d = Math.ceil((new Date(ds) - new Date()) / 86400000); return d; };
   [...(db.loans?.borrowed || [])].filter(l => !l.settled && l.dueDate).forEach(l => {
     const d = inDays(l.dueDate);
-    if (d !== null && d >= 0 && d <= 30) soon.push({ what: l.personName ? `repaying ${_esc(l.personName)}` : 'a loan repayment', amt: _inDisplay(loanHomeValue(l)), days: d });
+    if (d !== null && d >= 0 && d <= _toEom) soon.push({ what: l.personName ? `repaying ${_esc(l.personName)}` : 'a loan repayment', amt: _inDisplay(loanHomeValue(l)), days: d });
   });
   (db.installments || []).filter(_instRunning).forEach(i => { // PLS #266: the real fields (monthlyAmount), next unpaid due date
     const per = Number(i.monthlyAmount) || 0, ic = i.currency || _homeBase();
@@ -35109,7 +35591,7 @@ function renderAnalyticsAISummary(mkSel) {
     const due = _instNextDue(i); if (!due) return;
     const t0 = new Date(); t0.setHours(0,0,0,0);
     const d = Math.round((due - t0) / 86400000);
-    if (d >= 0 && d <= 30) soon.push({ what: `${_esc(i.name || 'installment')}`, amt, days: d });
+    if (d >= 0 && d <= _toEom) soon.push({ what: `${_esc(i.name || 'installment')}`, amt, days: d });
   });
   const soonReal = soon.filter(x => x.amt > 0);
   if (soonReal.length) {
@@ -35119,8 +35601,8 @@ function renderAnalyticsAISummary(mkSel) {
     const next = soon[0];
     ahead.push({
       icon: 'calendar',
-      title: 'Coming up', fig: money(total), sub: `Next 30 days · ${soon.length} item${soon.length===1?'':'s'} · soonest ${next.what}`,
-      body: `${money(total)} falls due in the next 30 days across ${soon.length} item${soon.length===1?'':'s'}. Soonest is ${next.what} at ${money(next.amt)}, ${next.days === 0 ? 'due today' : next.days === 1 ? 'due tomorrow' : `in ${next.days} days`}.`
+      title: 'Upcoming bills', fig: money(total), sub: `Until ${monthLabel.split(' ')[0].slice(0,3)} ${daysInMth} · ${soon.length} item${soon.length===1?'':'s'} · next: ${next.what}`,
+      body: `${money(total)} falls due before the end of ${monthLabel.split(' ')[0]} across ${soon.length} item${soon.length===1?'':'s'}. Soonest is ${next.what} at ${money(next.amt)}, ${next.days === 0 ? 'due today' : next.days === 1 ? 'due tomorrow' : `in ${next.days} days`}.`
     });
   }
 
@@ -35132,10 +35614,14 @@ function renderAnalyticsAISummary(mkSel) {
       body: `To break even you'd need ${money(gap)} less spending or that much more income.${topCat && topCatDisp > 0 ? ` Trimming ${topCat[0]} by ${Math.min(100,(gap/topCatDisp)*100).toFixed(0)}% alone would do it.` : ''}`
     });
   } else if (predMonths > 0 && predNet > 0) {
-    ahead.push({
+    // his Dec 9: count from the month he started logging, not a year from now
+    const _fk = (() => { const ds = (db.transactions || []).filter(t => !t.archived && t.date).map(t => t.date); if (!ds.length) return null; const f = ds.reduce((a, b) => a < b ? a : b).slice(0, 7), jan = `${now.getFullYear()}-01`; return f > jan ? f : jan; })(); // his Dec 9: from the first logged month, starting again every January
+    let _since = 0, _n = 0; if (_fk) for (let d = new Date(+_fk.slice(0,4), +_fk.slice(5,7)-1, 1); d <= now; d = new Date(d.getFullYear(), d.getMonth()+1, 1)) { const t = getMonthTotals(mkOf(d)); _since += (t.income||0) - (t.expense||0); _n++; }
+    const _fmn = _fk ? new Date(+_fk.slice(0,4), +_fk.slice(5,7)-1, 1).toLocaleDateString('en-US', { month: 'long' }) : '';
+    if (_fk) ahead.push({
       icon: 'sparkle',
-      title: 'If the average holds', fig: money(predNet * 12), sub: `In a year at ${money(predNet)} a month`,
-      body: `Your recent average of ${money(predNet)} a month would build to roughly <b style="font-family:var(--mono)">${money(predNet * 6)}</b> in six months and <b style="font-family:var(--mono)">${money(predNet * 12)}</b> in a year.`
+      title: `Total saved since ${_fmn}`, fig: money(_since), figCol: _since < 0 ? 'var(--red-t)' : '', sub: `Net (income minus spending), ${_fmn} to today · ${_n} month${_n===1?'':'s'}`,
+      body: `Since ${_fmn} you kept <b style="font-family:var(--mono)">${money(_since)}</b>: all income minus all spending, month by month.`
     });
   }
 
@@ -35186,7 +35672,7 @@ function renderAnalyticsAISummary(mkSel) {
       <div style="font-size:12px;line-height:1.55;color:var(--text2)">${bulletHtml}</div>
     </div>
     ${isCur ? _wtsSlot : ''}${/* PSS #205: Summary on top, Ways to save right under it */''}
-    ${isCur ? _wtsStatsHTML() : ''}
+    ${isCur ? _wtsStatsHTML() : isYear ? _vxYearPaceHTML(yr) : mk < curMk ? _vxMonthPaceHTML(mk) : ''}
     ${_insAttentionSlot}
 
     ${/* PSS #320 (his ask Dec 4): Kept / Spent tiles, Top categories and Biggest expense left; Overview shows them */''}
